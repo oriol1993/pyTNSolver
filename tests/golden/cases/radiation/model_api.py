@@ -1,10 +1,10 @@
 """Same model as model.inp, built with the Pythonic builder API instead."""
 
-import tnsolver
+import pyTNSolver
 
 
-def build_model() -> tnsolver.Model:
-    m = tnsolver.Model(type="steady", units="SI", title="Verification: radiation (surfrad, direct script-F, enclosures)")
+def build_model() -> pyTNSolver.Model:
+    m = pyTNSolver.Model(type="steady", units="SI", title="Verification: radiation (surfrad, direct script-F, enclosures)")
 
     m.add_conductor("c_surfrad", "surfrad", "hot1", "cold1", emissivity=0.8, A=0.02)
     m.add_conductor("c_direct", "radiation", "hot2", "cold2", sF=0.15, A=0.02)

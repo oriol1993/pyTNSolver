@@ -7,9 +7,9 @@ import math
 
 import pytest
 
-import tnsolver
-from tnsolver.elements.natural_convection import ENCvplate
-from tnsolver.materials_lib import matlib
+import pyTNSolver
+from pyTNSolver.elements.natural_convection import ENCvplate
+from pyTNSolver.materials_lib import matlib
 
 
 def test_changes_1_gravity_actually_affects_natural_convection():
@@ -28,7 +28,7 @@ def test_changes_1_gravity_solution_parameter_reaches_the_correlation():
     # must change the solved result, not be silently discarded as it was in
     # the original (which only ever used the hardcoded 9.80665 default).
     def build(gravity):
-        m = tnsolver.Model(type="steady", units="SI", gravity=gravity)
+        m = pyTNSolver.Model(type="steady", units="SI", gravity=gravity)
         m.add_conductor("c1", "ENCvplate", "hot", "cold", material="air", L=0.3, A=0.02)
         m.add_boundary_condition("fixed_T", T=80.0, nodes=["hot"])
         m.add_boundary_condition("fixed_T", T=20.0, nodes=["cold"])
@@ -42,8 +42,8 @@ def test_changes_1_gravity_solution_parameter_reaches_the_correlation():
 def test_changes_2_ifcduct_turbulent_branch_reachable():
     from math import log10, sqrt
 
-    from tnsolver.elements.forced_convection import IFCduct
-    from tnsolver.materials_lib import fluidprop
+    from pyTNSolver.elements.forced_convection import IFCduct
+    from pyTNSolver.materials_lib import fluidprop
 
     air = next(m for m in matlib() if m.name == "air")
     h, Re, Nu = IFCduct(air, 50.0, 0.1, 300.0)
@@ -61,7 +61,7 @@ def test_changes_3_tstatq_has_real_hysteresis():
     # below Ton, the heater should turn on and stay on past Ton (unlike the
     # original's stateless recheck, which would just track "T < Ton" with
     # no memory) until T reaches Toff.
-    m = tnsolver.Model(type="transient", units="SI", begtime=0.0, endtime=200.0, dt=5.0)
+    m = pyTNSolver.Model(type="transient", units="SI", begtime=0.0, endtime=200.0, dt=5.0)
     m.add_node("n1", rhocv=50000.0, volume=0.001)
     m.add_conductor("c1", "conduction", "n1", "amb", k=45, L=0.5, A=0.01)  # weak sink
     m.add_boundary_condition("fixed_T", T=15.0, nodes=["amb"])
@@ -84,8 +84,8 @@ def test_changes_3_tstatq_has_real_hysteresis():
 
 
 def test_changes_4_composite_and_polynomial_functions_parse_but_raise_on_eval():
-    from tnsolver.functions_eval import evalfunc
-    from tnsolver.model import Function
+    from pyTNSolver.functions_eval import evalfunc
+    from pyTNSolver.model import Function
 
     composite = Function(name="c", type=4, data=["a", "b"])
     polynomial = Function(name="p", type=3, data=[1.0, 0.0])

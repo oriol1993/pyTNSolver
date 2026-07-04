@@ -1,4 +1,4 @@
-# tnsolver
+# pyTNSolver
 
 A Python port of [TNSolver](TNSolver_v0p9p3/), a lumped-parameter thermal
 network solver (nodes + conductors + sources + boundary conditions, steady
@@ -25,15 +25,33 @@ Licensed under the GPL-3.0-or-later, same as the original -- see
 pip install -e .
 ```
 
+## Example
+
+[`Example_5p2.inp`](Example_5p2.inp) at the repository root is a single
+worked example kept for a quick sanity check: a transient lumped-capacitance
+(Biot number) cooling problem from Bergman, Lavine, Incropera & DeWitt,
+*Fundamentals of Heat and Mass Transfer* -- the same problem the original
+manual used for its transient output-file figures. Run it with:
+
+```
+python -m pyTNSolver Example_5p2 quiet
+```
+
+or load it directly: `pyTNSolver.load_inp("Example_5p2.inp")`. The broader
+set of original vendor example files that used to live under `Examples/`
+has been removed -- this port's own verification suite in `tests/golden/`
+now covers that ground with self-authored, Octave-cross-checked fixtures
+instead.
+
 ## Two ways to build a model
 
 ### From a legacy `.inp` file
 
 ```python
-import tnsolver
+import pyTNSolver
 
-model = tnsolver.load_inp("tests/golden/cases/composite_wall_series_parallel/model.inp")
-from tnsolver.solver import solve
+model = pyTNSolver.load_inp("tests/golden/cases/composite_wall_series_parallel/model.inp")
+from pyTNSolver.solver import solve
 solve(model, verbose=False)
 
 for node in model.nodes:
@@ -47,9 +65,9 @@ The same composite-wall model
 directly in Python instead of a text file:
 
 ```python
-import tnsolver
+import pyTNSolver
 
-m = tnsolver.Model(type="steady", units="SI", title="Composite wall")
+m = pyTNSolver.Model(type="steady", units="SI", title="Composite wall")
 m.add_conductor("100", "conduction", "Tin", "1", k=1.0, L=1.0, A=2.0)
 m.add_conductor("101", "conduction", "1",   "2", k=0.001, L=3.0, A=1.0)
 m.add_conductor("102", "conduction", "1",   "2", k=2.0, L=3.0, A=1.0)
@@ -69,7 +87,7 @@ reference (`docs/command_summary.md`) for that conductor type -- e.g.
 loads a `.inp` file into the same builder API (so it can be inspected or
 modified further); `Model.write_outputs(basefilename)` writes the same
 `.out`/`_nd.csv`/`_cond.csv`/`.rst`/`_timedata.csv` file set the original
-`tnsolver.m` (and `python -m tnsolver`) produces.
+`tnsolver.m` (and `python -m pyTNSolver`) produces.
 
 See **[docs/api.md](docs/api.md)** for the full API reference: every method,
 every conductor type's required keyword arguments, materials, functions,
@@ -78,7 +96,7 @@ and the `Results` object.
 ## User manual
 
 **[docs/user_manual.md](docs/user_manual.md)** (also built as a PDF,
-[docs/TNSolver_python_user_manual.pdf](docs/TNSolver_python_user_manual.pdf))
+[docs/pyTNSolver_user_manual.pdf](docs/pyTNSolver_user_manual.pdf))
 is a from-scratch rewrite of the original `Docs/TNSolver_user_manual.pdf`
 for this port: the same physics, the same equations and correlation
 tables, the same `.inp` grammar per block, updated throughout with the
@@ -90,7 +108,7 @@ original, which is a copyrighted document.
 Regenerate the PDF after editing the Markdown source with:
 
 ```
-pandoc docs/user_manual.md -o docs/TNSolver_python_user_manual.pdf \
+pandoc docs/user_manual.md -o docs/pyTNSolver_user_manual.pdf \
   --pdf-engine=xelatex -V geometry:margin=1in \
   -V mainfont="Liberation Serif" -V monofont="Liberation Mono" --no-highlight
 ```
@@ -100,13 +118,13 @@ minimal TeX Live install -- drop them if you have `framed.sty` and
 variable-font support available.)
 
 **[docs/command_summary.md](docs/command_summary.md)** (PDF:
-[docs/TNSolver_python_command_summary.pdf](docs/TNSolver_python_command_summary.pdf))
+[docs/pyTNSolver_command_summary.pdf](docs/pyTNSolver_command_summary.pdf))
 is the same treatment for the original's 4-page `Docs/TNSolver_commands.pdf`
 quick reference -- every `.inp` block's exact syntax next to its Python
 `add_*` call, in one compact document. Regenerate with:
 
 ```
-pandoc docs/command_summary.md -o docs/TNSolver_python_command_summary.pdf \
+pandoc docs/command_summary.md -o docs/pyTNSolver_command_summary.pdf \
   --pdf-engine=xelatex -V geometry:margin=0.75in -V fontsize=10pt \
   -V mainfont="Liberation Serif" -V monofont="Liberation Mono" --no-highlight
 ```
@@ -114,7 +132,7 @@ pandoc docs/command_summary.md -o docs/TNSolver_python_command_summary.pdf \
 ## CLI
 
 ```
-python -m tnsolver <basefilename> [quiet]
+python -m pyTNSolver <basefilename> [quiet]
 ```
 
 Reads `<basefilename>.inp` and writes the full original output-file set,
@@ -147,7 +165,7 @@ The original TNSolver is licensed under the GNU General Public License,
 version 3 or later (GPLv3+) -- Copyright (C) Robert J. Cochran, Applied
 Computational Heat Transfer (see `TNSolver_v0p9p3/LICENSE.txt` and the
 license header in `TNSolver_v0p9p3/tnsolver.m`). This repository -- the
-Python port in `src/tnsolver/`, and everything else in it -- is
+Python port in `src/pyTNSolver/`, and everything else in it -- is
 distributed under the same license, **GPL-3.0-or-later**; see
 [`LICENSE`](LICENSE) at the repository root for the full text. A faithful
 port that reproduces the original's logic and structure is a derivative

@@ -295,7 +295,7 @@ class Model:
         self.ics: list[InitialCondition] = []
         self.enclosures: list[RadiationEnclosure] = []
         self.functions: list[Function] = []
-        self.materials: list = []  # tnsolver.materials_lib.Material, filled in Phase 2
+        self.materials: list = []  # pyTNSolver.materials_lib.Material, filled in Phase 2
 
         # populated by build()
         self.T = None

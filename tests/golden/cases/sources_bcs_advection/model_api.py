@@ -1,10 +1,10 @@
 """Same model as model.inp, built with the Pythonic builder API instead."""
 
-import tnsolver
+import pyTNSolver
 
 
-def build_model() -> tnsolver.Model:
-    m = tnsolver.Model(type="steady", units="SI", title="Verification: qdot, Qsrc, heat_flux BC, advection, outflow")
+def build_model() -> pyTNSolver.Model:
+    m = pyTNSolver.Model(type="steady", units="SI", title="Verification: qdot, Qsrc, heat_flux BC, advection, outflow")
 
     m.add_node("nq", rhocv=1000.0, volume=0.002)  # for qdot: Q = qdot*vol
 

@@ -5,10 +5,10 @@ import os
 
 import pytest
 
-import tnsolver
-from tnsolver.elements.user_correlation import register_user_correlation
-from tnsolver.errors import ModelError
-from tnsolver.solver import solve
+import pyTNSolver
+from pyTNSolver.elements.user_correlation import register_user_correlation
+from pyTNSolver.errors import ModelError
+from pyTNSolver.solver import solve
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 
@@ -19,7 +19,7 @@ def _my_fc(mat, T1, T2, params):
 
 def test_fcuser_resolved_from_inp_file():
     register_user_correlation("my_fc", _my_fc)
-    m = tnsolver.load_inp(os.path.join(FIXTURES, "user_correlation.inp"))
+    m = pyTNSolver.load_inp(os.path.join(FIXTURES, "user_correlation.inp"))
     solve(m, verbose=False)
 
     c = next(c for c in m.conductors if c.label == "c_fc")
@@ -28,14 +28,14 @@ def test_fcuser_resolved_from_inp_file():
 
 
 def test_unregistered_user_correlation_raises_clear_error():
-    m = tnsolver.load_inp(os.path.join(FIXTURES, "user_correlation.inp"))
+    m = pyTNSolver.load_inp(os.path.join(FIXTURES, "user_correlation.inp"))
     # Reset registration to simulate a model referencing a function that
     # was never registered in this process.
-    from tnsolver.elements.user_correlation import USER_CORRELATIONS
+    from pyTNSolver.elements.user_correlation import USER_CORRELATIONS
 
     saved = USER_CORRELATIONS.pop("my_fc", None)
     try:
-        m2 = tnsolver.RawModel()
+        m2 = pyTNSolver.RawModel()
         m2.spar = m.spar
         m2.conductors = m.conductors
         m2.nodes = m.nodes
@@ -54,7 +54,7 @@ def test_nonconvergence_warning_does_not_crash(capsys):
     # "mid" is a free (non-Dirichlet) node driven by radiation on one side
     # and a qdot source on the other, so the nonlinear solve has real work
     # to do -- with maxit=1 it must warn and stop, not raise or hang.
-    m = tnsolver.Model(type="steady", units="SI")
+    m = pyTNSolver.Model(type="steady", units="SI")
     m.add_node("mid", material="steel", volume=0.001)
     m.add_conductor("c1", "surfrad", "mid", "cold", emissivity=0.8, A=0.02)
     m.add_boundary_condition("fixed_T", T=20.0, nodes=["cold"])

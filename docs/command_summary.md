@@ -1,5 +1,5 @@
 ---
-title: "tnsolver (Python) Command Summary"
+title: "pyTNSolver Command Summary"
 subtitle: "Quick reference -- .inp grammar and Python builder API, side by side"
 date: "Ported from TNSolver Command Summary, Version 0.9.3"
 ---
@@ -34,7 +34,7 @@ End Solution Parameters
 ```
 
 ```python
-tnsolver.Model(type="steady", units="SI", title="...", nonlinconv=1e-9,
+pyTNSolver.Model(type="steady", units="SI", title="...", nonlinconv=1e-9,
                maxit=100, sigma=5.670373e-8, gravity=9.80665,
                begtime=0.0, endtime=..., dt=..., ntimesteps=...,
                printint=1, graphviz=False, plotfnc=False)
@@ -140,7 +140,7 @@ End Initial Conditions
 ```
 ```python
 m.add_initial_condition(T, nodes="all")          # or nodes=[...]
-from tnsolver.io.restart import read_restart      # for "read restart"
+from pyTNSolver.io.restart import read_restart      # for "read restart"
 ```
 
 ## Radiation Enclosure
@@ -170,7 +170,7 @@ Begin Functions
 End Functions
 ```
 ```python
-from tnsolver.model import Function
+from pyTNSolver.model import Function
 m.add_function(Function(name=..., indvar=1, type=1, data=np.array([[t, v], ...])))
 ```
 type: `0`=constant, `1`=time table (linear), `2`=time spline (pchip),
@@ -195,7 +195,7 @@ Begin Material (S)
 End Material (S)
 ```
 ```python
-from tnsolver.materials_lib import Material, PropertyData, CONST, TABLE, SPLINE, POLY, SOLID
+from pyTNSolver.materials_lib import Material, PropertyData, CONST, TABLE, SPLINE, POLY, SOLID
 mat = Material(name=..., state=SOLID, ref="...")
 mat.k = PropertyData(type=TABLE, data=np.array([[T_kelvin, value], ...]))
 m.add_material(mat)

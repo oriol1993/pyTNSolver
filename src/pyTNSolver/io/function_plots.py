@@ -1,6 +1,6 @@
 """Plot each Function to a PDF. Port of plotfunc.m.
 
-Requires matplotlib (the `tnsolver[plots]` optional dependency) -- only
+Requires matplotlib (the `pyTNSolver[plots]` optional dependency) -- only
 imported here, not by the rest of the package, so the core solver has no
 hard dependency on a plotting library.
 """

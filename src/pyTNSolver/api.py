@@ -57,11 +57,11 @@ class Results:
 
 
 class Model:
-    """Pythonic builder on top of tnsolver.model.Model.
+    """Pythonic builder on top of pyTNSolver.model.Model.
 
     Example::
 
-        import tnsolver as tns
+        import pyTNSolver as tns
 
         m = tns.Model(type="steady", units="SI")
         m.add_node("1", material="steel", volume=0.001)
@@ -93,7 +93,7 @@ class Model:
 
     @property
     def raw(self) -> _Model:
-        """The underlying tnsolver.model.Model (nodes/conductors/etc. as
+        """The underlying pyTNSolver.model.Model (nodes/conductors/etc. as
         parsed-from-.inp-equivalent dataclasses), for anything this
         convenience layer doesn't wrap directly."""
         return self._model
@@ -226,19 +226,19 @@ class Model:
         return enc
 
     def add_material(self, material) -> None:
-        """Register a tnsolver.materials_lib.Material (build one directly,
+        """Register a pyTNSolver.materials_lib.Material (build one directly,
         or parse one from an .inp-style Material block via
-        tnsolver.parser.materials.parse_material_block)."""
+        pyTNSolver.parser.materials.parse_material_block)."""
         self._model.materials.append(material)
 
     def add_function(self, function: Function) -> None:
-        """Register a `tnsolver.model.Function` so it can be referenced by
+        """Register a `pyTNSolver.model.Function` so it can be referenced by
         name from `add_node(material=...)`/`volume_function=`,
         `add_source(qdot=...)`/`Q=`, or `add_boundary_condition(T=...)`/
         `q=`/`A=`. Build the Function directly, e.g.::
 
             import numpy as np
-            from tnsolver.model import Function
+            from pyTNSolver.model import Function
 
             m.add_function(Function(name="ramp", indvar=1, type=1,
                                      data=np.array([[0.0, 0.0], [10.0, 100.0]])))
@@ -271,7 +271,7 @@ class Model:
 
     def write_outputs(self, basefilename: str) -> None:
         """Write the same file set as the original tnsolver.m /
-        `python -m tnsolver`: .out, _nd.csv, _cond.csv, .rst, and (for
+        `python -m pyTNSolver`: .out, _nd.csv, _cond.csv, .rst, and (for
         transient models) _timedata.csv."""
         from .io.csv_writer import write_conductor_csv, write_node_csv
         from .io.restart import write_restart

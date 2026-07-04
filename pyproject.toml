@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tnsolver"
+name = "pyTNSolver"
 version = "0.1.0"
-description = "Python port of TNSolver, a lumped-parameter thermal network solver"
+description = "pyTNSolver: a Python port of TNSolver, a lumped-parameter thermal network solver"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "GPL-3.0-or-later" }

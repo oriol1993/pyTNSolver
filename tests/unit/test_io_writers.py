@@ -7,9 +7,9 @@ import os
 
 import pytest
 
-import tnsolver
-from tnsolver.cli import run
-from tnsolver.solver import solve
+import pyTNSolver
+from pyTNSolver.cli import run
+from pyTNSolver.solver import solve
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
@@ -51,10 +51,10 @@ def test_cli_run_transient_writes_timedata_csv(tmp_path, monkeypatch):
 
 
 def test_restart_round_trip(tmp_path):
-    m = tnsolver.load_inp(os.path.join(GOLDEN_CASES, "composite_wall_series_parallel", "model.inp"))
+    m = pyTNSolver.load_inp(os.path.join(GOLDEN_CASES, "composite_wall_series_parallel", "model.inp"))
     solve(m, verbose=False)
 
-    from tnsolver.io.restart import read_restart, write_restart
+    from pyTNSolver.io.restart import read_restart, write_restart
 
     rst_path = str(tmp_path / "cwall1a.rst")
     write_restart(rst_path, m.spar.time, [n.label for n in m.nodes], [n.T for n in m.nodes])

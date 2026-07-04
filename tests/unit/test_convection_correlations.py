@@ -9,8 +9,8 @@ without depending on a specific vendor example file."""
 
 import pytest
 
-from tnsolver.elements.forced_convection import EFCcyl, IFCduct
-from tnsolver.materials_lib import fluidprop, matlib
+from pyTNSolver.elements.forced_convection import EFCcyl, IFCduct
+from pyTNSolver.materials_lib import fluidprop, matlib
 
 
 def test_ifcduct_turbulent_branch_is_reachable():

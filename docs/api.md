@@ -1,11 +1,11 @@
-# tnsolver Python API reference
+# pyTNSolver Python API reference
 
-This is the reference for the Pythonic builder API (`tnsolver.Model`,
-`src/tnsolver/api.py`). For the legacy `.inp` file format itself, see
+This is the reference for the Pythonic builder API (`pyTNSolver.Model`,
+`src/pyTNSolver/api.py`). For the legacy `.inp` file format itself, see
 `docs/command_summary.md` — the builder API's naming intentionally
 mirrors that grammar, and this document cross-references it throughout.
 
-- [`tnsolver.Model`](#tnsolvermodel)
+- [`pyTNSolver.Model`](#pytnsolvermodel)
   - [`Model(...)` constructor](#modeltype-units-title-solution_parameters)
   - [`add_node`](#add_node)
   - [`add_conductor`](#add_conductor)
@@ -20,19 +20,19 @@ mirrors that grammar, and this document cross-references it throughout.
   - [`write_outputs`](#write_outputs)
   - [`Model.from_inp`](#modelfrom_inppath)
   - [`.raw`](#raw)
-- [`tnsolver.Results`](#tnsolverresults)
+- [`pyTNSolver.Results`](#pytnsolverresults)
 - [Conductor type reference](#conductor-type-reference) (every `add_conductor` type and its keyword arguments)
-- [`tnsolver.load_inp`](#tnsolverload_inp) (the other entry point)
+- [`pyTNSolver.load_inp`](#pytnsolverload_inp) (the other entry point)
 
 ---
 
-## `tnsolver.Model`
+## `pyTNSolver.Model`
 
 ### `Model(type=, units=, title=, **solution_parameters)`
 
 ```python
-import tnsolver
-m = tnsolver.Model(type="steady", units="SI", title="My model")
+import pyTNSolver
+m = pyTNSolver.Model(type="steady", units="SI", title="My model")
 ```
 
 | Parameter | Type | Default | Notes |
@@ -159,7 +159,7 @@ add_radiation_enclosure(labels, emissivities, areas, view_factors) -> RadiationE
 surface); `view_factors` is the N×N geometric view-factor matrix
 (`view_factors[i][j]` = view factor from surface `i` to surface `j`). Each
 row should sum to ~1.0 and reciprocity `A_i·F_ij == A_j·F_ji` should hold
-— `tnsolver.scriptF.qcf()` checks both, same as the solver does internally
+— `pyTNSolver.scriptF.qcf()` checks both, same as the solver does internally
 (mismatches print a `WARNING`, same as the original, not an error).
 
 At solve time this expands into one `radiation`-type conductor per surface
@@ -170,7 +170,7 @@ under those labels, not under any label you passed in.
 ### `add_material`
 
 ```python
-add_material(material: tnsolver.materials_lib.Material) -> None
+add_material(material: pyTNSolver.materials_lib.Material) -> None
 ```
 
 Registers a material so `add_node(material=...)`/`add_conductor(material=...)`
@@ -178,7 +178,7 @@ can reference it by name. Build a `Material` directly:
 
 ```python
 import numpy as np
-from tnsolver.materials_lib import Material, PropertyData, CONST, TABLE, SOLID
+from pyTNSolver.materials_lib import Material, PropertyData, CONST, TABLE, SOLID
 
 mat = Material(name="mymetal", state=SOLID, ref="made up for this example")
 mat.rho = PropertyData(type=CONST, data=np.array([273.15, 8000.0]))  # [T_ref, value]
@@ -202,7 +202,7 @@ file.
 ### `add_function`
 
 ```python
-add_function(function: tnsolver.model.Function) -> None
+add_function(function: pyTNSolver.model.Function) -> None
 ```
 
 Registers a time-varying function so it can be referenced by name from
@@ -210,7 +210,7 @@ Registers a time-varying function so it can be referenced by name from
 
 ```python
 import numpy as np
-from tnsolver.model import Function
+from pyTNSolver.model import Function
 
 m.add_function(Function(name="ramp", indvar=1, type=1,
                          data=np.array([[0.0, 0.0], [10.0, 100.0]])))
@@ -270,9 +270,9 @@ Builds the model (if not already built — e.g. a freshly-constructed API
 model) and runs the nonlinear solver (steady: one pass; transient: an
 outer time-step loop with a backward-Euler capacitance term). `verbose=True`
 prints the same per-iteration residual table and per-time-step messages as
-`tnsolver.m`/`python -m tnsolver`. Returns a [`Results`](#tnsolverresults).
+`tnsolver.m`/`python -m pyTNSolver`. Returns a [`Results`](#pytnsolverresults).
 
-Raises `tnsolver.ModelError` for anything the original would raise a fatal
+Raises `pyTNSolver.ModelError` for anything the original would raise a fatal
 `error()` for: a dangling node/material/function reference, a singular
 matrix (usually a missing boundary condition), a transient model missing
 both `dt` and `ntimesteps`, etc. Non-convergence within `maxit` iterations
@@ -285,7 +285,7 @@ rather than raising — matching the original.
 write_outputs(basefilename: str) -> None
 ```
 
-Writes the same file set as `tnsolver.m` / `python -m tnsolver`:
+Writes the same file set as `tnsolver.m` / `python -m pyTNSolver`:
 `<basefilename>.out` (the full text report), `_nd.csv`, `_cond.csv`,
 `.rst` (restart file), and — for transient models — `_timedata.csv`.
 Call after `solve()`.
@@ -293,20 +293,20 @@ Call after `solve()`.
 ### `Model.from_inp(path)`
 
 ```python
-model = tnsolver.Model.from_inp("some_model.inp")
+model = pyTNSolver.Model.from_inp("some_model.inp")
 ```
 
 Classmethod: parses a legacy `.inp` file directly into the builder API
 (so you can inspect/modify it further via `.raw`, or just call `.solve()`
-on it). Equivalent to `tnsolver.load_inp(path)` but wrapped in the `Model`/
+on it). Equivalent to `pyTNSolver.load_inp(path)` but wrapped in the `Model`/
 `Results` API instead of returning the lower-level dataclass model
-directly. Raises `tnsolver.ParseError` (with every parse issue found, not
+directly. Raises `pyTNSolver.ParseError` (with every parse issue found, not
 just the first) if the file has errors.
 
 ### `.raw`
 
 ```python
-model.raw  # -> tnsolver.model.Model
+model.raw  # -> pyTNSolver.model.Model
 ```
 
 The underlying low-level dataclass model — `.raw.nodes`, `.raw.conductors`,
@@ -318,7 +318,7 @@ builder doesn't wrap directly (e.g. inspecting a `Conductor`'s computed
 
 ---
 
-## `tnsolver.Results`
+## `pyTNSolver.Results`
 
 Returned by `Model.solve()`.
 
@@ -377,11 +377,11 @@ on the labels.
 
 ---
 
-## `tnsolver.load_inp`
+## `pyTNSolver.load_inp`
 
 ```python
-model = tnsolver.load_inp("some_model.inp")   # -> tnsolver.model.Model (RawModel)
-from tnsolver.solver import solve
+model = pyTNSolver.load_inp("some_model.inp")   # -> pyTNSolver.model.Model (RawModel)
+from pyTNSolver.solver import solve
 solve(model, verbose=False)
 ```
 
@@ -389,7 +389,7 @@ The other entry point: parses and builds a legacy `.inp` file straight
 into the low-level dataclass model (no `Model`/`Results` wrapping), for
 callers who want direct access to `Node`/`Conductor`/etc. — e.g. the
 golden-file verification tests in `tests/golden/`. Raises
-`tnsolver.ParseError` if the file has any parse errors (with every issue
+`pyTNSolver.ParseError` if the file has any parse errors (with every issue
 found, matching the original's "report everything, then abort" behavior).
-Solve it with `tnsolver.solver.solve(model)` directly, since this path
+Solve it with `pyTNSolver.solver.solve(model)` directly, since this path
 doesn't go through `Model.solve()`'s `Results` wrapping.

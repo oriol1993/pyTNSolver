@@ -1,10 +1,10 @@
 """Same model as model.inp, built with the Pythonic builder API instead."""
 
-import tnsolver
+import pyTNSolver
 
 
-def build_model() -> tnsolver.Model:
-    m = tnsolver.Model(type="steady", units="SI", title="Verification: conduction, cylindrical, spherical")
+def build_model() -> pyTNSolver.Model:
+    m = pyTNSolver.Model(type="steady", units="SI", title="Verification: conduction, cylindrical, spherical")
 
     m.add_conductor("c_k", "conduction", "hot1", "cold1", k=45.0, L=0.1, A=0.01)
     m.add_conductor("c_mat", "conduction", "hot2", "cold2", material="steel", L=0.1, A=0.01)

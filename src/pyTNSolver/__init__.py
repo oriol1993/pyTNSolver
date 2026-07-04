@@ -1,14 +1,14 @@
-"""tnsolver: a Python port of TNSolver, a lumped-parameter thermal network solver.
+"""pyTNSolver: a Python port of TNSolver, a lumped-parameter thermal network solver.
 
 Two ways to build a model:
 
-- ``tnsolver.Model`` -- the Pythonic builder API (api.py): add_node(),
+- ``pyTNSolver.Model`` -- the Pythonic builder API (api.py): add_node(),
   add_conductor(), add_boundary_condition(), etc., then .solve().
-- ``tnsolver.load_inp(path)`` -- parse a legacy .inp file directly into the
+- ``pyTNSolver.load_inp(path)`` -- parse a legacy .inp file directly into the
   lower-level data model (model.py: Node/Conductor/... dataclasses matching
   the original MATLAB structs field-for-field), for callers who want direct
   access to that representation (e.g. the golden-file verification tests).
-  ``tnsolver.Model.from_inp(path)`` wraps the same parse in the builder API.
+  ``pyTNSolver.Model.from_inp(path)`` wraps the same parse in the builder API.
 """
 
 from .api import Model, Results

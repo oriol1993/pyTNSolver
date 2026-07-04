@@ -6,8 +6,8 @@ import os
 
 import pytest
 
-import tnsolver
-from tnsolver.solver import solve
+import pyTNSolver
+from pyTNSolver.solver import solve
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
@@ -18,7 +18,7 @@ def test_steady_series_parallel_conduction_matches_octave():
     # tests/golden/cases/composite_wall_series_parallel/model.inp,
     # cross-checked against Octave:
     # T1=79.994, T2=20.006, Q100=Q103=40.012, Q101=0.019996, Q102=39.992
-    m = tnsolver.load_inp(os.path.join(GOLDEN_CASES, "composite_wall_series_parallel", "model.inp"))
+    m = pyTNSolver.load_inp(os.path.join(GOLDEN_CASES, "composite_wall_series_parallel", "model.inp"))
     solve(m, verbose=False)
 
     T = {n.label: n.T for n in m.nodes}
@@ -41,7 +41,7 @@ def test_transient_lumped_mass_radiation_and_convection_matches_octave():
     # (plain `convection` h*A conductor + `surfrad` radiation to a fixed
     # ambient node, transient cooldown from 96C over 100s in 5s steps):
     # t=10 -> 95.5631 C, t=100 -> 91.7648 C
-    m = tnsolver.load_inp(os.path.join(FIXTURES, "lumped_transient.inp"))
+    m = pyTNSolver.load_inp(os.path.join(FIXTURES, "lumped_transient.inp"))
     solve(m, verbose=False)
 
     by_time = dict(zip(m.time_history, m.T_history))

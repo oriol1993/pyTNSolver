@@ -102,7 +102,7 @@ def run(basefilename: str, quiet: bool = False) -> Model:
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
-        print("Usage: python -m tnsolver <basefilename> [quiet]", file=sys.stderr)
+        print("Usage: python -m pyTNSolver <basefilename> [quiet]", file=sys.stderr)
         return 1
     basefilename = argv[0]
     quiet = len(argv) > 1 and argv[1].lower() == "quiet"

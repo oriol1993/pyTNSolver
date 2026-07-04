@@ -1,10 +1,10 @@
 """Same model as model.inp, built with the Pythonic builder API instead."""
 
-import tnsolver
+import pyTNSolver
 
 
-def build_model() -> tnsolver.Model:
-    m = tnsolver.Model(type="steady", units="SI", title="Verification: natural convection correlations")
+def build_model() -> pyTNSolver.Model:
+    m = pyTNSolver.Model(type="steady", units="SI", title="Verification: natural convection correlations")
 
     m.add_conductor("c_enchcyl", "ENChcyl", "Ts0", "Tinf0", material="air", D=0.05, A=0.01)
     m.add_conductor("c_enchpu_hot", "ENChplateup", "Ts1h", "Tinf1h", material="air", L=0.1, A=0.01)

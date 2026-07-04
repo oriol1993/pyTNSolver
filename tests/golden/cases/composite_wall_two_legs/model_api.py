@@ -1,10 +1,10 @@
 """Same model as model.inp, built with the Pythonic builder API instead."""
 
-import tnsolver
+import pyTNSolver
 
 
-def build_model() -> tnsolver.Model:
-    m = tnsolver.Model(
+def build_model() -> pyTNSolver.Model:
+    m = pyTNSolver.Model(
         type="steady", units="SI",
         title="Composite wall: two independent series legs in parallel, no shared middle node",
     )

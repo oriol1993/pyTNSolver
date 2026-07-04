@@ -283,7 +283,7 @@ def _parse_user_correlation(tok: list[str], lnum: int, issues: list[ParseIssue],
     The original does ``exist(tok{5})==2`` + ``str2func`` to resolve a
     MATLAB m-file on the path at *parse* time. Python has no such implicit
     module path lookup, so user correlations are looked up in
-    ``tnsolver.elements.user_correlation.USER_CORRELATIONS`` at
+    ``pyTNSolver.elements.user_correlation.USER_CORRELATIONS`` at
     :meth:`Model.build` time instead (a deliberate, minor deviation in
     *when* an unknown-function error surfaces, not in any numeric result --
     see elements/user_correlation.py).

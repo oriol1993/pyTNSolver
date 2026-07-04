@@ -6,10 +6,10 @@ import math
 import numpy as np
 import pytest
 
-from tnsolver.functions_eval import evalfunc
-from tnsolver.materials_lib import PropertyData, betaprop, fluidprop, kprop, matlib
-from tnsolver.model import Function
-from tnsolver.scriptF import qcf, script_f
+from pyTNSolver.functions_eval import evalfunc
+from pyTNSolver.materials_lib import PropertyData, betaprop, fluidprop, kprop, matlib
+from pyTNSolver.model import Function
+from pyTNSolver.scriptF import qcf, script_f
 
 
 def test_matlib_has_four_named_materials_plus_placeholder():

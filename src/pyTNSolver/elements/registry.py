@@ -3,7 +3,7 @@
 In the original, ``readinp.m``/``init.m`` bind MATLAB function handles
 (``@elmat_conduction`` etc.) onto each conductor as it's parsed or as
 radiation-enclosure conductors are generated. Here that binding is deferred
-to :meth:`tnsolver.model.Model.build`, which looks up each conductor's
+to :meth:`pyTNSolver.model.Model.build`, which looks up each conductor's
 ``elst`` here. Each ``elements/*`` module calls :func:`register` for the
 types it implements when imported.
 """

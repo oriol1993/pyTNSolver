@@ -1,5 +1,5 @@
 ---
-title: "tnsolver (Python) User Manual"
+title: "pyTNSolver User Manual"
 subtitle: "A faithful Python port of TNSolver, with a Pythonic builder API"
 author: "Ported by Claude (Anthropic), from TNSolver by Robert J. Cochran"
 date: "Document Version 0.1.0, ported from TNSolver User Manual Document Version 0.9.x"
@@ -11,7 +11,7 @@ toc-depth: 3
 
 # Preface: about this manual and this port
 
-This is the user manual for **tnsolver**, a Python port of **TNSolver**, an
+This is the user manual for **pyTNSolver**, a Python port of **TNSolver**, an
 Octave/MATLAB lumped-parameter thermal network solver originally written by
 Robert J. Cochran (Applied Computational Heat Transfer). It covers the same
 physics, the same input-file grammar, and the same output formats as the
@@ -57,12 +57,12 @@ manual, stated once here rather than at every mention:
 
 # Chapter 1: Introduction
 
-tnsolver solves lumped/network representations of heat transfer problems:
+pyTNSolver solves lumped/network representations of heat transfer problems:
 a set of temperature **nodes** connected by **conductors**, optionally
 driven by **sources** and constrained by **boundary conditions**. You
 either describe the network in a text `.inp` file (the original format,
 unchanged) or build it directly in Python with the builder API
-(`tnsolver.Model`).
+(`pyTNSolver.Model`).
 
 ## 1.1 Heat transfer math model
 
@@ -99,7 +99,7 @@ Fourier's law — for an anisotropic conductivity tensor $k_{ij}$:
 
 $$q_i = -k_{ij}\,\frac{\partial T}{\partial x_j}$$
 
-or, for isotropic conductivity $k$ (the only case tnsolver's `conduction`
+or, for isotropic conductivity $k$ (the only case pyTNSolver's `conduction`
 conductor models):
 
 $$q_i = -k\,\frac{\partial T}{\partial x_i}$$
@@ -145,7 +145,7 @@ each is one chapter of this manual:
 
 | Block | Chapter | Python builder method |
 |---|---|---|
-| Solution Parameters | 2 | `tnsolver.Model(...)` constructor kwargs |
+| Solution Parameters | 2 | `pyTNSolver.Model(...)` constructor kwargs |
 | Nodes | 3 | `Model.add_node` |
 | Conductors | 4 | `Model.add_conductor` |
 | Boundary Conditions | 5 | `Model.add_boundary_condition` |
@@ -163,7 +163,7 @@ algebraic junction. This applies identically whether you're writing
 
 ## 1.3 Document status
 
-This manual documents tnsolver as ported through the work described in
+This manual documents pyTNSolver as ported through the work described in
 `CHANGES.md`. Like the original manual (which was itself always a working
 draft), treat this as a living document: it should track the port, not
 freeze it. If you find a discrepancy between this manual and the actual
@@ -198,7 +198,7 @@ End Solution Parameters
 ```
 
 ```python
-m = tnsolver.Model(type="steady", units="SI", title="...",
+m = pyTNSolver.Model(type="steady", units="SI", title="...",
                    nonlinconv=1e-9, maxit=100, sigma=5.670373e-8, gravity=9.80665)
 ```
 
@@ -315,7 +315,7 @@ visualizing the solved network — see §12.6.
 ## `plot functions`
 
 `{<no>|yes}`. If `yes` and the model has any `Begin Functions` entries,
-writes one PDF plot per function (needs the `tnsolver[plots]` optional
+writes one PDF plot per function (needs the `pyTNSolver[plots]` optional
 dependency, since it uses matplotlib). See §8.
 
 \newpage
@@ -865,7 +865,7 @@ plain-text format either implementation writes, so a restart file from
 the original Octave TNSolver is readable by this port and vice versa.
 
 ```python
-from tnsolver.io.restart import read_restart
+from pyTNSolver.io.restart import read_restart
 ic = read_restart("previous_run.rst")
 ```
 
@@ -907,7 +907,7 @@ End Functions
 
 ```python
 import numpy as np
-from tnsolver.model import Function
+from pyTNSolver.model import Function
 
 m.add_function(Function(name="ramp", indvar=1, type=1,
                          data=np.array([[0.0, 0.0], [10.0, 100.0]])))
@@ -1010,7 +1010,7 @@ End Radiation Enclosure
 ```
 
 produces generated conductors `1-2` (script-F 0.19271), `1-env`
-(0.0965774), `2-env` (0.340662) — verify this against `tnsolver.scriptF.script_f`
+(0.0965774), `2-env` (0.340662) — verify this against `pyTNSolver.scriptF.script_f`
 directly, or against `tests/unit/test_materials_and_functions.py`'s
 closed-form checks (infinite parallel plates and concentric spheres),
 both cross-checked in this port's test suite.
@@ -1092,7 +1092,7 @@ End Material (S)
 
 ```python
 import numpy as np
-from tnsolver.materials_lib import Material, PropertyData, CONST, TABLE, SOLID
+from pyTNSolver.materials_lib import Material, PropertyData, CONST, TABLE, SOLID
 
 mat = Material(name="mymetal", state=SOLID, ref="made up for this example")
 mat.rho = PropertyData(type=CONST, data=np.array([273.15, 8000.0]))     # [T_ref, value]
@@ -1189,7 +1189,7 @@ table as Python keyword arguments.
 
 # Chapter 12: Output Files
 
-Every run (via `python -m tnsolver <basefile>` or `Model.write_outputs`)
+Every run (via `python -m pyTNSolver <basefile>` or `Model.write_outputs`)
 produces the same file set as the original:
 
 ## 12.1 `<basefile>.out` — text report
@@ -1235,7 +1235,7 @@ time = <t>
 ```
 
 Read back via `read restart = <file>` (§7.1) or
-`tnsolver.io.restart.read_restart(path)`.
+`pyTNSolver.io.restart.read_restart(path)`.
 
 ## 12.6 `<basefile>.gv` — Graphviz visualization
 
@@ -1283,9 +1283,9 @@ End Boundary Conditions
 The same model with the builder API:
 
 ```python
-import tnsolver
+import pyTNSolver
 
-m = tnsolver.Model(type="steady", units="SI", title="Simple Wall Model")
+m = pyTNSolver.Model(type="steady", units="SI", title="Simple Wall Model")
 m.add_conductor("wall", "conduction", "in", "out", k=2.3, L=0.1524, A=1.0)
 m.add_conductor("fluid", "convection", "out", "Tinf", h=12.0, A=1.0)
 m.add_boundary_condition("fixed_T", T=21.0, nodes=["in"])

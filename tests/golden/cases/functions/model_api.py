@@ -2,12 +2,12 @@
 
 import numpy as np
 
-import tnsolver
-from tnsolver.model import Function
+import pyTNSolver
+from pyTNSolver.model import Function
 
 
-def build_model() -> tnsolver.Model:
-    m = tnsolver.Model(
+def build_model() -> pyTNSolver.Model:
+    m = pyTNSolver.Model(
         type="transient",
         units="SI",
         title="Verification: function types (constant, time table, time spline) driving sources and BCs",

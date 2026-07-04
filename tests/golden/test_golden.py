@@ -11,8 +11,8 @@ import os
 
 import pytest
 
-import tnsolver
-from tnsolver.solver import solve
+import pyTNSolver
+from pyTNSolver.solver import solve
 
 CASES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cases")
 CASE_NAMES = sorted(
@@ -28,7 +28,7 @@ def _read_csv(path):
 @pytest.mark.parametrize("case_name", CASE_NAMES)
 def test_matches_octave(case_name):
     case_dir = os.path.join(CASES_DIR, case_name)
-    model = tnsolver.load_inp(os.path.join(case_dir, "model.inp"))
+    model = pyTNSolver.load_inp(os.path.join(case_dir, "model.inp"))
     solve(model, verbose=False)
 
     nd_path = os.path.join(case_dir, "octave_nd.csv")
