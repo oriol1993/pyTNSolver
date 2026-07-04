@@ -5,7 +5,6 @@ author: "Ported by Claude (Anthropic), from TNSolver by Robert J. Cochran"
 date: "Document Version 0.1.0, ported from TNSolver User Manual Document Version 0.9.x"
 toc: true
 toc-depth: 3
-numbersections: true
 ---
 
 \newpage
