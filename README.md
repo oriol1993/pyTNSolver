@@ -41,11 +41,20 @@ manual used for its transient output-file figures. Run it with:
 python -m pyTNSolver Example_5p2 quiet
 ```
 
-or load it directly: `pyTNSolver.load_inp("Example_5p2.inp")`. The broader
-set of original vendor example files that used to live under `Examples/`
-has been removed -- this port's own verification suite in `tests/golden/`
-now covers that ground with self-authored, Octave-cross-checked fixtures
-instead.
+or load it directly: `pyTNSolver.load_inp("Example_5p2.inp")`.
+
+[`Example_5p2_api.py`](Example_5p2_api.py) is the exact same model, built
+directly with the Pythonic builder API instead of a text file (verified to
+solve to the same result, `T=218.72 C` at `t=10 s`). Run it with:
+
+```
+python Example_5p2_api.py
+```
+
+The broader set of original vendor example files that used to live under
+`Examples/` has been removed -- this port's own verification suite in
+`tests/golden/` now covers that ground with self-authored, Octave-
+cross-checked fixtures instead.
 
 ## Two ways to build a model
 
