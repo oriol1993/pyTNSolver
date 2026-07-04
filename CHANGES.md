@@ -2,8 +2,11 @@
 
 This is a line-for-line faithful port of TNSolver from Octave/MATLAB to
 Python. It intentionally reproduces the original's structure, code logic,
-and quirks. The following are the only intentional behavioral deviations,
-each a documented bug fix in the original:
+and quirks. The following are the only intentional behavioral deviations:
+items 1-4 and 6 are documented bug fixes in the original; item 5 is a
+usability improvement (silent failure replaced with a warning/error) that
+changes no numeric result when inputs stay within the material tables'
+valid range.
 
 1. **`gravity` solution parameter now actually works.** In the original,
    `Begin Solution Parameters ... gravity = <value>` was parsed into
@@ -47,6 +50,49 @@ each a documented bug fix in the original:
    stores both, but raises `NotImplementedError` if either is ever
    evaluated.
 
+5. **Material property table/spline lookups now report out-of-range
+   temperatures instead of failing silently.** The original mixes two
+   out-of-range behaviors with no diagnostic either way: `fluidprop`/
+   `betaprop` clamp `T` to the data range before interpolating, while
+   `kprop`/`rhoCpprop`/`rhocvprop` neither clamp nor warn, so an
+   out-of-range `T` silently returns `NaN` and propagates into the
+   conduction/capacitance calculation and, from there, into the whole
+   nonlinear solve. The Python port keeps the clamp-vs-no-clamp split
+   (clamping to a fluid film or surface temperature is a defensible
+   modeling choice; inventing ρ or c_v data past the table edge is not),
+   but now surfaces both cases: the clamping functions print a
+   `WARNING: material '<name>' <property> - T = ... is out of range:
+   ..., clamped to the boundary value.` message (matching the style
+   already used for out-of-range Re/Ra in the convection correlations),
+   and the non-clamping functions raise `ModelError` naming the
+   material, property, and both the requested and valid temperature
+   range instead of returning `NaN`. See `materials_lib.py`'s
+   `evaluate_property`.
+
+6. **Per-source `Qtot` (the total reported in the `*** Sources ***` section
+   of the `.out` file) now sums every node of a multi-node source line,
+   not just the first.** In the original this comes from `tnsdriver.m`'s
+   `for j=1:length(src(i).nd(j))` — a typo for the intended
+   `for j=1:length(src(i).nd)` — which, depending on a *stale* loop
+   variable left over from an unrelated `for j=...` loop elsewhere in the
+   same function (MATLAB/Octave `for` variables are not block-scoped), can
+   either silently collapse to a single iteration (`j=1`, the common case)
+   or, if that stale value exceeds the number of nodes on a single-node
+   source line, **crash Octave outright** with an `index out of bound`
+   error whose message confusingly names the `src` array itself rather
+   than the `.nd` field actually being indexed. The Python port sums
+   `src.Sc`, the per-node source contributions already assembled each
+   time step/iteration (see `solver.py`), giving the intended total over
+   every node on the source line and never crashing; as a side effect, a
+   `tstatQ` source's `Qtot` now correctly reads `0.0` while the
+   thermostat is off, rather than the original's unconditional `+= src.Q`
+   regardless of on/off state.
+   `tests/golden/cases/sources_bcs_advection/model.inp` is deliberately
+   written with only single-node sources anyway, since the *golden
+   reference* values still have to come from the real, unmodified Octave
+   solver, which can hit the crash above when regenerating golden data
+   for a multi-node source line.
+
 Every other quirk found during the port is preserved as-is, including:
 
 - `units = SI|US` and `T units = ...` are **label-only** — no numeric unit
@@ -55,32 +101,6 @@ Every other quirk found during the port is preserved as-is, including:
   used in the numeric path).
 - The nonlinear convergence residual is normalized by the L2 norm of
   *absolute* temperature (K or R), not the displayed unit.
-- Material property table/spline lookups clamp `T` to the data range in
-  `fluidprop`/`kprop`/`betaprop`-equivalent code, but the ρ·c_v capacitance
-  lookup does not clamp — same inconsistency as the original.
 - `spar.maxchange` (the per-iteration clamp on ΔT relative to absolute T)
   has no input-file keyword, same as the original — it is solver-internal
   only, defaulting to 1.0.
-- **Per-source `Qtot` (the total reported in the `*** Sources ***` section
-  of the `.out` file) only ever accounts for the first node of a
-  multi-node source line**, never the rest. In the original this comes
-  from `tnsdriver.m`'s `for j=1:length(src(i).nd(j))` — a typo missing the
-  intended `for j=1:length(src(i).nd)` — which, depending on a *stale*
-  loop variable left over from an unrelated `for j=...` loop elsewhere in
-  the same function (MATLAB/Octave `for` variables are not block-scoped),
-  can either silently collapse to a single iteration (`j=1`, the common
-  case) or, if that stale value exceeds the number of nodes on a
-  single-node source line, **crash Octave outright** with an
-  `index out of bound` error whose message confusingly names the `src`
-  array itself rather than the `.nd` field actually being indexed. This
-  is *not* one of the 4 fixes above (it's cosmetic/reporting-only, not a
-  numeric-result difference for any node/conductor value) but is
-  deliberately **not reproduced as a possible crash** — replicating "may
-  or may not crash depending on incidental state from an unrelated loop
-  elsewhere in the function" is not something a Python port should
-  faithfully mirror. The Python port always looks at exactly the first
-  node (`src.nd[0]`) for `Qtot`, matching the original's *typical*
-  (non-crashing) behavior, and never crashes. See `solver.py`.
-  `tests/golden/cases/sources_bcs_advection/model.inp` is deliberately
-  written (every `fixed_T` line targets one node) to avoid tripping this
-  in the reference Octave run used to generate that case's golden values.

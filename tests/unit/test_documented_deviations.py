@@ -1,7 +1,8 @@
-"""Dedicated tests for the 4 documented behavioral deviations in
-CHANGES.md. These can't be verified against the real Octave solver (that's
-the point -- Octave either has the bug, or never implemented the feature at
-all), so each is checked against the corrected formula/logic directly."""
+"""Dedicated tests for the documented behavioral deviations in CHANGES.md
+(items 1-4 and 6; item 5 is covered in test_materials_and_functions.py).
+These can't be verified against the real Octave solver (that's the point --
+Octave either has the bug, or never implemented the feature at all), so
+each is checked against the corrected formula/logic directly."""
 
 import math
 
@@ -93,3 +94,35 @@ def test_changes_4_composite_and_polynomial_functions_parse_but_raise_on_eval():
         evalfunc(composite, 0.0)
     with pytest.raises(NotImplementedError):
         evalfunc(polynomial, 1.0)
+
+
+def test_changes_6_qtot_sums_every_node_of_a_multinode_source():
+    # A single Qsrc source line applied to two nodes: the original's typo'd
+    # loop only ever totaled the first node (75), silently dropping the
+    # second. Qtot must be the sum over both nodes (150).
+    m = pyTNSolver.Model(type="steady", units="SI")
+    m.add_conductor("c1", "conduction", "n1", "amb", k=45.0, L=0.05, A=0.01)
+    m.add_conductor("c2", "conduction", "n2", "amb", k=45.0, L=0.05, A=0.01)
+    m.add_source("Qsrc", Q=75.0, nodes=["n1", "n2"])
+    m.add_boundary_condition("fixed_T", T=20.0, nodes=["amb"])
+
+    m.solve()
+    src = m.raw.sources[0]
+    assert src.Qtot == pytest.approx(150.0)
+
+
+def test_changes_6_qtot_reads_zero_while_tstatq_is_off():
+    # A tstatQ source's Qtot should track what was actually injected (Sc),
+    # not the original's unconditional `+= src.Q` regardless of on/off
+    # state. Starting well above Toff, the thermostat is off from the very
+    # first step, so Qtot must be 0.0, not src.Q.
+    m = pyTNSolver.Model(type="transient", units="SI", begtime=0.0, endtime=10.0, dt=5.0)
+    m.add_node("n1", rhocv=50000.0, volume=0.001)
+    m.add_conductor("c1", "conduction", "n1", "amb", k=45, L=0.5, A=0.01)
+    m.add_boundary_condition("fixed_T", T=15.0, nodes=["amb"])
+    m.add_source("tstatQ", Q=2000.0, thermostat_node="n1", Ton=25.0, Toff=30.0, nodes=["n1"])
+    m.add_initial_condition(50.0, nodes=["n1"])  # starts above Toff -> off
+
+    m.solve()
+    src = m.raw.sources[0]
+    assert src.Qtot == 0.0

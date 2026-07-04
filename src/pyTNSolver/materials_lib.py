@@ -11,10 +11,18 @@ Verified against Octave directly (not just the .m source): ``interp1``
 without ``'extrap'`` returns NaN outside the data range, for both linear and
 pchip methods -- it does NOT extrapolate. That is reproduced exactly below.
 
-Preserved quirk (see CHANGES.md): ``fluidprop``/``betaprop`` clamp T to the
-data range before interpolating; ``kprop``/``rhoCpprop``/``rhocvprop`` do
-not, so an out-of-range T silently propagates NaN through conduction/
-capacitance calculations exactly as it does in the original.
+Deviation from the original (see CHANGES.md item 5): the original silently
+mixes two out-of-range behaviors -- ``fluidprop``/``betaprop`` clamp T to the
+data range with no warning, while ``kprop``/``rhoCpprop``/``rhocvprop``
+neither clamp nor warn and let NaN silently propagate through conduction/
+capacitance calculations. The Python port keeps the clamp-vs-no-clamp split
+(clamping to a fluid film temperature is a defensible modeling choice;
+inventing capacitance data past the table edge is not), but now surfaces
+both cases instead of failing silently: clamping prints a ``WARNING:``
+message (matching the style already used by the convection correlations in
+``forced_convection.py``/``natural_convection.py``), and the no-clamp,
+out-of-range case raises :class:`~pyTNSolver.errors.ModelError` instead of
+returning NaN.
 """
 
 from __future__ import annotations
@@ -25,6 +33,8 @@ from typing import Optional
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+
+from .errors import ModelError
 
 CONST = 1
 TABLE = 2
@@ -68,11 +78,13 @@ class Material:
     R: Optional[float] = None
 
 
-def evaluate_property(prop: PropertyData, T: float, clamp: bool) -> float:
+def evaluate_property(prop: PropertyData, T: float, clamp: bool, label: str = "") -> float:
     """Evaluate one material property at temperature T (absolute units).
 
     Mirrors the ``switch mat.<x>type`` block repeated in fluidprop.m/
-    kprop.m/rhoCpprop.m/rhocvprop.m/betaprop.m.
+    kprop.m/rhoCpprop.m/rhocvprop.m/betaprop.m. ``label`` (e.g. "air k")
+    identifies the material/property in the warning or error raised when T
+    falls outside the table/spline data range -- see CHANGES.md item 5.
     """
     if prop.type is None:
         return math.nan
@@ -83,11 +95,18 @@ def evaluate_property(prop: PropertyData, T: float, clamp: bool) -> float:
     if prop.type in (TABLE, SPLINE):
         x = prop.data[:, 0]
         y = prop.data[:, 1]
-        t = T
-        if clamp:
-            t = max(x[0], min(x[-1], t))
-        if t < x[0] or t > x[-1]:
-            return math.nan  # matches Octave interp1 with no 'extrap'
+        if T < x[0] or T > x[-1]:
+            if clamp:
+                print(
+                    f"WARNING: {label} - T = {T:g} is out of range: "
+                    f"{x[0]:g}-{x[-1]:g}, clamped to the boundary value."
+                )
+            else:
+                raise ModelError(
+                    f"{label} - T = {T:g} is out of range: {x[0]:g}-{x[-1]:g} "
+                    "and cannot be extrapolated."
+                )
+        t = max(x[0], min(x[-1], T)) if clamp else T
         if prop.type == TABLE:
             return float(np.interp(t, x, y))
         return float(PchipInterpolator(x, y, extrapolate=False)(t))
@@ -101,38 +120,41 @@ def evaluate_property(prop: PropertyData, T: float, clamp: bool) -> float:
 def fluidprop(mat: Material, T: float) -> tuple[float, float, float, float, float]:
     """Port of fluidprop.m: (k, rho, cp, mu, Pr), all clamped to data range."""
     return (
-        evaluate_property(mat.k, T, clamp=True),
-        evaluate_property(mat.rho, T, clamp=True),
-        evaluate_property(mat.cp, T, clamp=True),
-        evaluate_property(mat.mu, T, clamp=True),
-        evaluate_property(mat.Pr, T, clamp=True),
+        evaluate_property(mat.k, T, clamp=True, label=f"material '{mat.name}' k"),
+        evaluate_property(mat.rho, T, clamp=True, label=f"material '{mat.name}' rho"),
+        evaluate_property(mat.cp, T, clamp=True, label=f"material '{mat.name}' cp"),
+        evaluate_property(mat.mu, T, clamp=True, label=f"material '{mat.name}' mu"),
+        evaluate_property(mat.Pr, T, clamp=True, label=f"material '{mat.name}' Pr"),
     )
 
 
 def kprop(mat: Material, T: float) -> float:
-    """Port of kprop.m: k, NOT clamped to data range."""
-    return evaluate_property(mat.k, T, clamp=False)
+    """Port of kprop.m: k. Raises ModelError if T is out of the table/spline
+    range -- see CHANGES.md item 5."""
+    return evaluate_property(mat.k, T, clamp=False, label=f"material '{mat.name}' k")
 
 
 def rhoCpprop(mat: Material, T: float) -> tuple[float, float]:
-    """Port of rhoCpprop.m: (rho, cp), NOT clamped to data range."""
+    """Port of rhoCpprop.m: (rho, cp). Raises ModelError if T is out of the
+    table/spline range -- see CHANGES.md item 5."""
     return (
-        evaluate_property(mat.rho, T, clamp=False),
-        evaluate_property(mat.cp, T, clamp=False),
+        evaluate_property(mat.rho, T, clamp=False, label=f"material '{mat.name}' rho"),
+        evaluate_property(mat.cp, T, clamp=False, label=f"material '{mat.name}' cp"),
     )
 
 
 def rhocvprop(mat: Material, T: float) -> tuple[float, float]:
-    """Port of rhocvprop.m: (rho, cv), NOT clamped to data range."""
+    """Port of rhocvprop.m: (rho, cv). Raises ModelError if T is out of the
+    table/spline range -- see CHANGES.md item 5."""
     return (
-        evaluate_property(mat.rho, T, clamp=False),
-        evaluate_property(mat.cv, T, clamp=False),
+        evaluate_property(mat.rho, T, clamp=False, label=f"material '{mat.name}' rho"),
+        evaluate_property(mat.cv, T, clamp=False, label=f"material '{mat.name}' cv"),
     )
 
 
 def betaprop(mat: Material, T: float) -> float:
     """Port of betaprop.m: thermal expansion coefficient, clamped."""
-    return evaluate_property(mat.beta, T, clamp=True)
+    return evaluate_property(mat.beta, T, clamp=True, label=f"material '{mat.name}' beta")
 
 
 def _spline(*pairs: tuple[float, float]) -> PropertyData:

@@ -6,6 +6,7 @@ import math
 import numpy as np
 import pytest
 
+from pyTNSolver.errors import ModelError
 from pyTNSolver.functions_eval import evalfunc
 from pyTNSolver.materials_lib import PropertyData, betaprop, fluidprop, kprop, matlib
 from pyTNSolver.model import Function
@@ -25,21 +26,25 @@ def test_kprop_steel_spline_exact_at_table_point():
     assert kprop(steel, 273.15) == pytest.approx(65.0)
 
 
-def test_kprop_out_of_range_returns_nan_not_extrapolated():
+def test_kprop_out_of_range_raises_model_error():
     mats = {m.name: m for m in matlib()}
     steel = mats["steel"]
-    # kdata table spans 173.15-573.15 K; kprop does NOT clamp (unlike fluidprop).
-    assert math.isnan(kprop(steel, 1000.0))
+    # kdata table spans 173.15-573.15 K; kprop does NOT clamp (unlike
+    # fluidprop) and raises rather than silently returning NaN -- see
+    # CHANGES.md item 5.
+    with pytest.raises(ModelError):
+        kprop(steel, 1000.0)
 
 
-def test_fluidprop_clamps_out_of_range_air():
+def test_fluidprop_clamps_out_of_range_air(capsys):
     mats = {m.name: m for m in matlib()}
     air = mats["air"]
     # air table spans 100-450 K; fluidprop clamps, so far out-of-range T
-    # should equal the boundary value, not NaN.
+    # should equal the boundary value, not NaN, and should warn.
     k_hi, *_ = fluidprop(air, 10000.0)
     k_at_450, *_ = fluidprop(air, 450.0)
     assert k_hi == pytest.approx(k_at_450)
+    assert "WARNING" in capsys.readouterr().out
 
 
 def test_betaprop_ideal_gas_like_air_positive():
