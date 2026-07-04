@@ -43,12 +43,12 @@ python -m pyTNSolver Example_5p2 quiet
 
 or load it directly: `pyTNSolver.load_inp("Example_5p2.inp")`.
 
-[`Example_5p2_api.py`](Example_5p2_api.py) is the exact same model, built
+[`Example_5p2.py`](Example_5p2.py) is the exact same model, built
 directly with the Pythonic builder API instead of a text file (verified to
 solve to the same result, `T=218.72 C` at `t=10 s`). Run it with:
 
 ```
-python Example_5p2_api.py
+python Example_5p2.py
 ```
 
 The broader set of original vendor example files that used to live under

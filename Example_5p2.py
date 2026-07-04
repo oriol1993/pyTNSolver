@@ -5,7 +5,7 @@ The same model as Example_5p2.inp at the repository root, built directly
 with the pyTNSolver Pythonic builder API instead of a text file. See
 README.md for background on both.
 
-Run with: python Example_5p2_api.py
+Run with: python Example_5p2.py
 """
 
 import pyTNSolver
@@ -43,5 +43,8 @@ if __name__ == "__main__":
     for label, T in results.T.items():
         print(f"  {label}: {T:.4f} C")
 
+    # Distinct basename from the .inp-driven CLI run (`python -m pyTNSolver
+    # Example_5p2`), so running both in the same directory doesn't clobber
+    # each other's output files.
     m.write_outputs("Example_5p2_api")
     print("\nWrote Example_5p2_api.out / _nd.csv / _cond.csv / _timedata.csv / .rst")
