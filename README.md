@@ -7,6 +7,15 @@ enclosures), originally written in Octave/MATLAB by Bob Cochran (Applied
 CHT). This is a faithful, line-for-line port -- see [CHANGES.md](CHANGES.md)
 for the small number of intentional behavioral deviations from the original.
 
+> **Disclaimer:** This port was produced automatically by Claude (Anthropic),
+> an AI coding assistant, with human oversight but without independent
+> engineering review beyond the automated test suite in `tests/`. It has
+> not been reviewed by a thermal engineer or the original TNSolver author.
+> The test suite cross-checks numerous cases against the real Octave/MATLAB
+> solver (see `tests/golden/`), but this does not guarantee correctness for
+> every input or edge case. Verify results independently before relying on
+> this for engineering work.
+
 ## Install
 
 ```
