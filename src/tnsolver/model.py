@@ -305,6 +305,7 @@ class Model:
         self.time_history: list[float] = []
         self.T_history: list[list[float]] = []
         self.Q_history: list[list[float]] = []
+        self.U_history: list[list[float]] = []
 
     # -- lookups matching init.m's matchnd/matchmat/matchfunc -------------
 

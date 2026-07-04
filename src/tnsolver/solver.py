@@ -48,6 +48,7 @@ def solve(model: Model, verbose: bool = True) -> None:
     if spar.steady:
         ntimesteps = 1
         time = 0.0
+        spar.time = time
         dt = 0.0
         transient = False
     else:
@@ -70,6 +71,7 @@ def solve(model: Model, verbose: bool = True) -> None:
         model.time_history = [time]
         model.T_history = [[node.T - spar.Toff for node in nodes]]
         model.Q_history = [[0.0 for _ in conductors]]
+        model.U_history = [[c.U for c in conductors]]
         nextout = spar.printint
 
     n_steps = math.floor(ntimesteps)
@@ -237,6 +239,7 @@ def solve(model: Model, verbose: bool = True) -> None:
             model.time_history.append(time)
             model.T_history.append([node.T - spar.Toff for node in nodes])
             model.Q_history.append([c.Q for c in conductors])
+            model.U_history.append([c.U for c in conductors])
             nextout = min(nextout + spar.printint, n_steps)
 
     model.Q = [c.Q for c in conductors]
