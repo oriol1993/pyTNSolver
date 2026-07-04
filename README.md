@@ -16,6 +16,9 @@ for the small number of intentional behavioral deviations from the original.
 > every input or edge case. Verify results independently before relying on
 > this for engineering work.
 
+Licensed under the GPL-3.0-or-later, same as the original -- see
+[License](#license) below.
+
 ## Install
 
 ```
@@ -136,3 +139,32 @@ pytest
 conductor correlations, and the solver -- several cases are cross-verified
 directly against the real Octave solver's output. `tests/api/` confirms
 models built via the Pythonic API match their `.inp`-file equivalents.
+
+## License
+
+The original TNSolver is licensed under the GNU General Public License,
+version 3 or later (GPLv3+) -- Copyright (C) Robert J. Cochran, Applied
+Computational Heat Transfer (see `TNSolver_v0p9p3/LICENSE.txt` and the
+license header in `TNSolver_v0p9p3/tnsolver.m`). This repository -- the
+Python port in `src/tnsolver/`, and everything else in it -- is
+distributed under the same license, **GPL-3.0-or-later**; see
+[`LICENSE`](LICENSE) at the repository root for the full text. A faithful
+port that reproduces the original's logic and structure is a derivative
+work under copyright law, so it carries the same license as the original,
+as GPL requires.
+
+`CHANGES.md` documents every intentional behavioral difference from the
+original. The new documentation this port adds (`docs/user_manual.md`,
+`docs/api.md`, `docs/command_summary.md`, and their rendered PDFs) was
+written independently rather than copied from the original's PDFs.
+
+> **Note on `Docs/*.pdf`:** those two files (the original user manual and
+> command summary) are separately copyrighted by Robert J. Cochran
+> ("©2016 Robert J. Cochran" on their title pages) with no license
+> statement of their own, unlike the GPL'd source code -- copyright
+> default is "all rights reserved" absent other terms. They are currently
+> still present in this repository under `Docs/`. **Before making this
+> repository public, confirm their redistribution terms** (check wherever
+> you originally obtained the TNSolver distribution for a stated docs
+> license, or ask the original author, rjc@heattransfer.org) or remove
+> them if you can't confirm it.
