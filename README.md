@@ -71,6 +71,30 @@ See **[docs/api.md](docs/api.md)** for the full API reference: every method,
 every conductor type's required keyword arguments, materials, functions,
 and the `Results` object.
 
+## User manual
+
+**[docs/user_manual.md](docs/user_manual.md)** (also built as a PDF,
+[docs/TNSolver_python_user_manual.pdf](docs/TNSolver_python_user_manual.pdf))
+is a from-scratch rewrite of the original `Docs/TNSolver_user_manual.pdf`
+for this port: the same physics, the same equations and correlation
+tables, the same `.inp` grammar per block, updated throughout with the
+Python builder API alongside every example and clearly-flagged "Port
+change" notes wherever behavior differs from the original (cross-referenced
+to `CHANGES.md`). It was written independently rather than copied from the
+original, which is a copyrighted document.
+
+Regenerate the PDF after editing the Markdown source with:
+
+```
+pandoc docs/user_manual.md -o docs/TNSolver_python_user_manual.pdf \
+  --pdf-engine=xelatex -V geometry:margin=1in \
+  -V mainfont="Liberation Serif" -V monofont="Liberation Mono" --no-highlight
+```
+
+(`--no-highlight` and the explicit fonts work around this machine's
+minimal TeX Live install -- drop them if you have `framed.sty` and
+variable-font support available.)
+
 ## CLI
 
 ```
