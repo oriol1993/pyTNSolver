@@ -31,6 +31,16 @@ from .solver import solve as _solve
 from .tokenizer import tokenize
 
 
+def _value_or_function_name(value: Optional[float | str]) -> tuple[Optional[float], Optional[str]]:
+    """(value, None) for a plain number, or (None, value) for a function
+    name -- mirrors the parser's repeated `[num,status]=str2num(tok); if
+    status ... else strX=tok` pattern for a field that may be a literal or
+    a Functions-block reference."""
+    if value is None or isinstance(value, str):
+        return None, value
+    return float(value), None
+
+
 class Results:
     """A solved model's outputs, indexed by label."""
 
@@ -123,17 +133,23 @@ class Model:
         self,
         type: str,
         nodes: list[str],
-        T: Optional[float] = None,
-        q: Optional[float] = None,
-        A: Optional[float] = None,
+        T: Optional[float | str] = None,
+        q: Optional[float | str] = None,
+        A: Optional[float | str] = None,
     ) -> BoundaryCondition:
-        """fixed_T (give T) or heat_flux (give q and A)."""
+        """fixed_T (give T) or heat_flux (give q and A).
+
+        Any of T/q/A may be a plain number, or a string naming a Function
+        (added via add_function()) for a time-varying value -- same
+        either-a-number-or-a-function-name duality as the .inp grammar's
+        `fixed_T <Tinf> ...` / `heat_flux <q> <A> ...` lines.
+        """
         bc = BoundaryCondition(type=type, nds=list(nodes))
         if type.lower() == "fixed_t":
-            bc.Tinf = T
+            bc.Tinf, bc.strTinf = _value_or_function_name(T)
         elif type.lower() == "heat_flux":
-            bc.q = q
-            bc.A = A
+            bc.q, bc.strq = _value_or_function_name(q)
+            bc.A, bc.strA = _value_or_function_name(A)
         else:
             raise ValueError(f"Unknown boundary condition type: {type}")
         self._model.bcs.append(bc)
@@ -143,21 +159,26 @@ class Model:
         self,
         type: str,
         nodes: list[str],
-        qdot: Optional[float] = None,
-        Q: Optional[float] = None,
+        qdot: Optional[float | str] = None,
+        Q: Optional[float | str] = None,
         thermostat_node: Optional[str] = None,
         Ton: Optional[float] = None,
         Toff: Optional[float] = None,
     ) -> Source:
-        """qdot, Qsrc, or tstatQ (give thermostat_node/Ton/Toff)."""
+        """qdot, Qsrc, or tstatQ (give thermostat_node/Ton/Toff).
+
+        `qdot`/`Q` may be a plain number or a string naming a Function
+        (added via add_function()) for a time-varying source, same as the
+        .inp grammar.
+        """
         ntype = {"qdot": 1, "qsrc": 2, "tstatq": 3}.get(type.lower())
         if ntype is None:
             raise ValueError(f"Unknown source type: {type}")
         src = Source(type=type, ntype=ntype, nds=list(nodes))
         if ntype == 1:
-            src.qdot = qdot
+            src.qdot, src.strqdot = _value_or_function_name(qdot)
         elif ntype == 2:
-            src.Q = Q
+            src.Q, src.strQ = _value_or_function_name(Q)
         else:
             src.Q = Q
             src.tstat = thermostat_node
