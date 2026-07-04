@@ -543,6 +543,12 @@ class Model:
             c.elmat, c.elpre, c.elpost = funcs
             c.sigma = self.spar.sigma
             c.g = self.spar.g
+            if c.function_name is not None and c.function is None:
+                from .elements.user_correlation import USER_CORRELATIONS
+
+                c.function = USER_CORRELATIONS.get(c.function_name)
+                if c.function is None:
+                    raise ModelError(f"Cannot locate {c.type} function: {c.function_name}")
             Tel = (self.nodes[c.elnd[0] - 1].T, self.nodes[c.elnd[1] - 1].T)
             c.elpre(c, self.materials, Tel)
             c.Q = c.elpost(c, Tel)
