@@ -1,0 +1,46 @@
+
+!  Small steady-state electronics-cooling network: a chip dissipating 2 W,
+!  conducted through a thermal interface material to a PCB, which sheds
+!  heat two ways in parallel -- conducted on to a heatsink that convects
+!  to ambient air, and radiated directly to a surrounding enclosure.
+
+Begin Solution Parameters
+
+  title = Electronics cooling network
+  type = steady
+
+End Solution Parameters
+
+Begin Nodes
+
+! label     rho*c   volume
+  chip      N/A     1.0e-6   ! for qdot: Q = qdot*vol
+  pcb       N/A     1.0e-5
+  heatsink  N/A     1.0e-5
+
+End Nodes
+
+Begin Conductors
+
+! label        type        node 1    node 2    parameters
+  c_chip_pcb   conduction  chip      pcb       1.5    0.0005  0.0001  ! k, L, A (TIM layer)
+  c_pcb_hs     conduction  pcb       heatsink  200.0  0.003   0.0005  ! k, L, A (copper spreader)
+  c_hs_air     convection  heatsink  air       15.0   0.02            ! h, A (passive heatsink)
+  c_pcb_case   surfrad     pcb       case      0.85   0.005           ! emissivity, A
+
+End Conductors
+
+Begin Sources
+
+! type   parameter(s)   node(s)
+  qdot    2.0e6          chip     ! 2e6 W/m^3 * 1e-6 m^3 = 2 W
+
+End Sources
+
+Begin Boundary Conditions
+
+! type      parameter(s)   node(s)
+  fixed_T    25.0          air
+  fixed_T    25.0          case
+
+End Boundary Conditions

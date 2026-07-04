@@ -16,6 +16,11 @@ dependencies = [
 
 [project.optional-dependencies]
 plots = ["matplotlib>=3.7"]
+# Renders .gv files to PNG/SVG/PDF via the `graphviz` package, which itself
+# just shells out to the system `dot` binary -- that binary is a separate,
+# non-pip install (see Example_Steady_Chip.py's docstring for platform
+# notes, including Windows).
+viz = ["graphviz>=0.20"]
 test = ["pytest>=7.4"]
 
 [tool.setuptools.packages.find]

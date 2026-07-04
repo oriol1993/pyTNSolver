@@ -1,11 +1,11 @@
 """Biot cooling problem - Example 5.2, p. 290, in [BLID11] (Bergman, Lavine,
 Incropera & DeWitt, "Fundamentals of Heat and Mass Transfer").
 
-The same model as Example_5p2.inp at the repository root, built directly
-with the pyTNSolver Pythonic builder API instead of a text file. See
-README.md for background on both.
+The same model as Example_Transient_5p2.inp at the repository root, built
+directly with the pyTNSolver Pythonic builder API instead of a text file.
+See README.md for background on both.
 
-Run with: python Example_5p2.py
+Run with: python Example_Transient_5p2.py
 """
 
 import pyTNSolver
@@ -43,8 +43,28 @@ if __name__ == "__main__":
     for label, T in results.T.items():
         print(f"  {label}: {T:.4f} C")
 
-    # Distinct basename from the .inp-driven CLI run (`python -m pyTNSolver
-    # Example_5p2`), so running both in the same directory doesn't clobber
-    # each other's output files.
-    m.write_outputs("Example_5p2_api")
-    print("\nWrote Example_5p2_api.out / _nd.csv / _cond.csv / _timedata.csv / .rst")
+    m.write_outputs("Example_Transient_5p2")
+    print("\nWrote Example_Transient_5p2.out / _nd.csv / _cond.csv / _timedata.csv / .rst")
+
+    # Optional: plot node "1"'s cooling curve. Requires matplotlib (the
+    # `pyTNSolver[plots]` extra); this example runs fine without it. Left
+    # open (no plt.close()) and drawn with whatever backend is already
+    # active, so it shows up in Spyder's plot pane / any interactive
+    # console instead of only being saved to disk.
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("\n(matplotlib not installed -- skipping plot; `pip install pyTNSolver[plots]` to enable it)")
+    else:
+        t = results.time_history
+        T = [row["1"] for row in results.T_history]
+
+        fig, ax = plt.subplots()
+        ax.plot(t, T)
+        ax.set_xlabel("time (s)")
+        ax.set_ylabel("T (C)")
+        ax.set_title("Example 5.2: Biot cooling of a small sphere")
+        ax.grid(True)
+        fig.savefig("Example_Transient_5p2_T.png")
+        print("Wrote Example_Transient_5p2_T.png")
+        plt.show()

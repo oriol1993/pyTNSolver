@@ -31,24 +31,57 @@ pip install -e .
 
 ## Example
 
-[`Example_5p2.inp`](Example_5p2.inp) at the repository root is a single
-worked example kept for a quick sanity check: a transient lumped-capacitance
-(Biot number) cooling problem from Bergman, Lavine, Incropera & DeWitt,
-*Fundamentals of Heat and Mass Transfer* -- the same problem the original
-manual used for its transient output-file figures. Run it with:
+[`Example_Transient_5p2.inp`](Example_Transient_5p2.inp) at the repository
+root is a single worked example kept for a quick sanity check: a transient
+lumped-capacitance (Biot number) cooling problem from Bergman, Lavine,
+Incropera & DeWitt, *Fundamentals of Heat and Mass Transfer* -- the same
+problem the original manual used for its transient output-file figures.
+Run it with:
 
 ```
-python -m pyTNSolver Example_5p2 quiet
+python -m pyTNSolver Example_Transient_5p2 quiet
 ```
 
-or load it directly: `pyTNSolver.load_inp("Example_5p2.inp")`.
+or load it directly: `pyTNSolver.load_inp("Example_Transient_5p2.inp")`.
 
-[`Example_5p2.py`](Example_5p2.py) is the exact same model, built
-directly with the Pythonic builder API instead of a text file (verified to
-solve to the same result, `T=218.72 C` at `t=10 s`). Run it with:
+[`Example_Transient_5p2.py`](Example_Transient_5p2.py) is the exact same
+model, built directly with the Pythonic builder API instead of a text file
+(verified to solve to the same result, `T=218.72 C` at `t=10 s`). Run it
+with:
 
 ```
-python Example_5p2.py
+python Example_Transient_5p2.py
+```
+
+It also plots node "1"'s cooling curve to `Example_Transient_5p2_T.png` if
+`matplotlib` is installed (`pip install pyTNSolver[plots]`); without it,
+the script still runs and just skips the plot. It writes its `.out`/
+`_nd.csv`/`_cond.csv`/`.rst` files under the same `Example_Transient_5p2`
+basename as the `.inp`-driven CLI run above, so running both in the same
+directory leaves whichever ran last.
+
+[`Example_Steady_Chip.inp`](Example_Steady_Chip.inp) is a small
+steady-state, multi-node network (a chip cooled through a PCB to a
+heatsink/ambient air and by radiation to an enclosure) chosen to make a
+network diagram worth looking at. Run it with:
+
+```
+python -m pyTNSolver Example_Steady_Chip quiet
+```
+
+[`Example_Steady_Chip.py`](Example_Steady_Chip.py) is the same model
+built with the Pythonic builder API (verified to solve to the same
+result). It additionally writes a GraphViz `.gv` file via
+`write_graphviz()` and, if the `graphviz` package is installed
+(`pip install pyTNSolver[viz]`) *and* the Graphviz `dot` executable is
+available on `PATH`, renders it straight to SVG from Python. `graphviz`
+is only a wrapper around that external `dot` program, so pip can't
+install the renderer itself -- see the script's comments for how to get
+`dot` on Windows/macOS/Linux (including a conda-forge option that bundles
+the binary with no separate PATH step). Run it with:
+
+```
+python Example_Steady_Chip.py
 ```
 
 The broader set of original vendor example files that used to live under

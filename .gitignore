@@ -5,3 +5,15 @@ __pycache__/
 .venv/
 build/
 dist/
+
+# Output written by the root-level example scripts (Example_Transient_5p2.py
+# / Example_Steady_Chip.py and their .inp counterparts run via the CLI).
+# Root-anchored so this doesn't affect tests/golden/cases/*/octave_*.csv.
+/*.out
+/*.rst
+/*_nd.csv
+/*_cond.csv
+/*_timedata.csv
+/*.gv
+/*.gv.svg
+/*_T.png
