@@ -1,0 +1,45 @@
+
+Begin Solution Parameters
+  title = Verification: qdot, Qsrc, heat_flux BC, advection, outflow
+  type  = steady
+End Solution Parameters
+
+Begin Nodes
+! label   rhocv     volume
+  nq      1000.0    0.002    ! for qdot: Q = qdot*vol
+End Nodes
+
+Begin Conductors
+! label     type        nd_i   nd_j    parameters
+  c_qdot    conduction  nq     amb1    45.0  0.05  0.01     ! k, L, A
+  c_qsrc    conduction  nqsrc  amb2    45.0  0.05  0.01
+  c_hflux   conduction  nhf    amb3    45.0  0.05  0.01
+  c_adv     advection   hot1   cold1   air   2.0   0.01     ! material, vel, A
+  c_out     outflow     hot2   cold2   air   2.0   0.01
+End Conductors
+
+Begin Sources
+! type   parameter(s)   node(s)
+  qdot    50000.0        nq       ! qdot, uses node volume: Q = qdot*V
+  Qsrc    75.0           nqsrc    ! total Q, applied directly
+End Sources
+
+Begin Boundary Conditions
+! Every fixed_T line here targets exactly one node -- see CHANGES.md /
+! solver.py notes on the original's Qtot post-processing quirk: a
+! multi-node fixed_T line elsewhere in a model with single-node sources can
+! trip a genuine crash in the original MATLAB/Octave (a stale loop-index
+! variable reused across an unrelated `for j=...` loop, combined with
+! Octave's chained-indexing error reporting for a scalar struct field).
+! The Python port never has this failure mode (see solver.py), but the
+! *golden reference* still has to come from the real, unmodified Octave
+! solver, so this fixture is deliberately written to avoid tripping it.
+  fixed_T    20.0        amb1
+  fixed_T    20.0        amb2
+  fixed_T    20.0        amb3
+  heat_flux  8000.0 0.01 nhf      ! q, A
+  fixed_T    80.0        hot1
+  fixed_T    80.0        hot2
+  fixed_T    20.0        cold1
+  fixed_T    20.0        cold2
+End Boundary Conditions

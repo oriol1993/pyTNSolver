@@ -1,0 +1,3 @@
+"label","type","nd_i","nd_j","T_i (C)","T_j (C)","Q (W)","U (W/m^2-K)","A (m^2)"
+"c_const","conduction","hot1","cold1",120,20,1070,1070,0.01
+"c_poly","conduction","hot2","cold2",120,20,1143.15,1143.15,0.01

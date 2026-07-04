@@ -73,7 +73,11 @@ class Model:
         spar.title = title
         spar.nlibmat = len(self._model.materials)
         for key, value in solution_parameters.items():
-            setattr(spar, key, value)
+            # CHANGES.md #1: `gravity=` must set spar.g (the field every
+            # correlation actually reads), not a same-named-as-the-original
+            # dead `spar.gravity` attribute -- see parser/inp_reader.py's
+            # identical special-case for the `.inp` "gravity = ..." keyword.
+            setattr(spar, "g" if key == "gravity" else key, value)
 
     # -- direct access to the underlying parsed-model representation ------
 

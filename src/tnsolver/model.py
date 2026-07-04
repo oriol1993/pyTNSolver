@@ -316,7 +316,7 @@ class Model:
         return match_by_label(self.materials, name, key="name")
 
     def find_function_index(self, name: str) -> int:
-        return match_by_label(self.functions, name)
+        return match_by_label(self.functions, name, key="name")
 
     def get_node(self, label: str) -> Optional[Node]:
         idx = self.find_node_index(label)

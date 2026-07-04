@@ -72,6 +72,16 @@ def test_evalfunc_composite_not_implemented():
         evalfunc(f, 0.0)
 
 
+def test_evalfunc_polynomial_not_implemented():
+    # CHANGES.md #4: confirmed empirically against the real Octave solver
+    # (tests/golden/cases/functions/) that a Polynomial function always
+    # evaluates to NaN there too -- evalfunc.m has no case for type 3,
+    # same as composite (type 4).
+    f = Function(name="poly", type=3, data=np.array([1.0, 0.0]))
+    with pytest.raises(NotImplementedError):
+        evalfunc(f, 5.0)
+
+
 def test_scriptf_infinite_parallel_plates_closed_form():
     # F_{1-2} = eps1*eps2 / (eps1 + eps2 - eps1*eps2), from the user manual
     # (eq. 4.126), for two infinite parallel plates (F11=0, F12=1, F21=1, F22=0).

@@ -1,0 +1,12 @@
+"label","type","nd_i","nd_j","T_i (C)","T_j (C)","Q (W)","U (W/m^2-K)","A (m^2)"
+"c_conv","convection","Ts0","Tinf0",80,20,7.2,12,0.01
+"c_efccyl","EFCcyl","Ts1","Tinf1",80,20,29.6727,49.4545,0.01
+"c_efcdiam","EFCdiamond","Ts2","Tinf2",80,20,59.431,99.0517,0.01
+"c_efcjet","EFCimpjet","Ts3","Tinf3",80,20,19.3205,113.887,0.00282743
+"c_efcpl_lam","EFCplate","Ts4","Tinf4",80,20,10.4271,17.3785,0.01
+"c_efcpl_tur","EFCplate","Ts5","Tinf5",80,20,62.2886,103.814,0.01
+"c_efcpl_mix","EFCplate","Ts6","Tinf6",80,20,62.8227,104.705,0.01
+"c_efcpl_alt","EFCplate","Ts7","Tinf7",80,20,63.1507,105.251,0.01
+"c_efcsph","EFCsphere","Ts8","Tinf8",80,20,4.57688,60.7027,0.00125664
+"c_ifc_lam","IFCduct","Ts9","Tinf9",80,20,1.21809,2.03014,0.01
+"c_ifc_trn","IFCduct","Ts10","Tinf10",80,20,3.39966,5.66609,0.01

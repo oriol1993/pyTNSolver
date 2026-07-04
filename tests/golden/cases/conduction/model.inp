@@ -1,0 +1,18 @@
+
+Begin Solution Parameters
+  title = Verification: conduction, cylindrical, spherical
+  type  = steady
+End Solution Parameters
+
+Begin Conductors
+! label   type          nd_i     nd_j     parameters
+  c_k     conduction    hot1     cold1    45.0  0.1  0.01   ! k, L, A
+  c_mat   conduction    hot2     cold2    steel 0.1  0.01   ! material, L, A
+  c_cyl   cylindrical   hot3     cold3    45.0  0.01 0.02 1.0  ! k, ri, ro, cylL
+  c_sph   spherical     hot4     cold4    45.0  0.01 0.02  ! k, ri, ro
+End Conductors
+
+Begin Boundary Conditions
+  fixed_T  100.0  hot1  hot2  hot3  hot4
+  fixed_T   20.0  cold1 cold2 cold3 cold4
+End Boundary Conditions

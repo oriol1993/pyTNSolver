@@ -8,10 +8,17 @@ Same out-of-range behavior as materials_lib.evaluate_property: MATLAB's
 linear and pchip, and that is what the original relies on here (no clamping
 at all in evalfunc.m, unlike the material property lookups).
 
-CHANGES.md #4: Composite functions (type 4) are parsed
-(parser/functions.py) but ``evalfunc.m`` has no case for them -- dead code
-in the original. Rather than invent semantics with no reference behavior,
-evaluating one here raises NotImplementedError.
+CHANGES.md #4: **both** Polynomial (type 3) and Composite (type 4)
+functions are parsed (parser/functions.py) but ``evalfunc.m``'s switch
+statement has no case for either -- both silently fall through to an empty
+``otherwise`` and always evaluate to NaN in the original. This was only
+caught empirically while building the verification suite: a Polynomial
+function driving a `qdot` source produces `NaN` heat generation from the
+very first time step, and (because that NaN propagates straight into the
+nonlinear solve as a source term) the temperature diverges to NaN too --
+confirmed against the real Octave solver, not just read from source.
+Rather than invent semantics with no reference behavior for either type,
+evaluating one here raises NotImplementedError for both.
 """
 
 from __future__ import annotations
@@ -38,14 +45,13 @@ def evalfunc(func: Function, indv: float) -> float:
             return float(np.interp(indv, x, y))
         return float(PchipInterpolator(x, y, extrapolate=False)(indv))
 
-    if func.type == 3:
-        return float(np.polyval(np.asarray(func.data, dtype=float), indv))
-
-    if func.type == 4:
+    if func.type in (3, 4):
+        kind = "Polynomial" if func.type == 3 else "Composite"
         raise NotImplementedError(
-            f"Composite function '{func.name}' is parsed but not evaluated "
-            "-- the original TNSolver never implemented this function type "
-            "either (evalfunc.m has no case for it). See CHANGES.md #4."
+            f"{kind} function '{func.name}' is parsed but not evaluated -- "
+            "the original TNSolver never implemented this function type "
+            "either (evalfunc.m has no case for it; it always silently "
+            "evaluates to NaN there). See CHANGES.md #4."
         )
 
     return math.nan

@@ -1,0 +1,6 @@
+"label","type","nd_i","nd_j","T_i (C)","T_j (C)","Q (W)","U (W/m^2-K)","A (m^2)"
+"c_qdot","conduction","nq","amb1",31.1111,20,100,900,0.01
+"c_qsrc","conduction","nqsrc","amb2",28.3333,20,75,900,0.01
+"c_hflux","conduction","nhf","amb3",28.8889,20,80,900,0.01
+"c_adv","advection","hot1","cold1",80,20,1209.94,2016.56,0.01
+"c_out","outflow","hot2","cold2",80,20,1209.94,2016.56,0.01

@@ -1,0 +1,11 @@
+"label","material","volume (m^3)","temperature (C)"
+"n_const","N/A",0.001,25.4071
+"n_table","N/A",0.001,22.8886
+"n_spline","N/A",0.001,23.2767
+"n_bcflux","N/A",0.001,21.4245
+"n_follow","N/A",0.001,73.2559
+"amb1","N/A",0,20
+"amb2","N/A",0,20
+"amb3","N/A",0,20
+"amb5","N/A",0,20
+"envA","N/A",0,80

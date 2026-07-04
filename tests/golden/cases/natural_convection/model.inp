@@ -1,0 +1,28 @@
+
+Begin Solution Parameters
+  title = Verification: natural convection correlations
+  type  = steady
+End Solution Parameters
+
+Begin Conductors
+! label        type           nd_i    nd_j    parameters
+  c_enchcyl    ENChcyl        Ts0     Tinf0   air 0.05 0.01              ! material, D, A
+  c_enchpu_hot ENChplateup    Ts1h    Tinf1h  air 0.1  0.01               ! material, L, A
+  c_enchpu_cld ENChplateup    Ts1c    Tinf1c  air 0.1  0.01
+  c_enchpd_hot ENChplatedown  Ts2h    Tinf2h  air 0.1  0.01
+  c_enchpd_cld ENChplatedown  Ts2c    Tinf2c  air 0.1  0.01
+  c_encvplate  ENCvplate      Ts3     Tinf3   air 0.3  0.01              ! material, L, A
+  c_enciu_stb  ENCiplateup    Ts4s    Tinf4s  air 0.2 0.1 30.0 0.01       ! material, H, L, theta, A
+  c_enciu_uns  ENCiplateup    Ts4u    Tinf4u  air 0.2 0.1 30.0 0.01
+  c_encid_stb  ENCiplatedown  Ts5s    Tinf5s  air 0.2 0.1 30.0 0.01
+  c_encid_uns  ENCiplatedown  Ts5u    Tinf5u  air 0.2 0.1 30.0 0.01
+  c_encsphere  ENCsphere      Ts6     Tinf6   air 0.05                   ! material, D
+  c_incv_ar1   INCvenc        T7a     T7b     air 0.05 0.075 0.01        ! material, W, H, A
+  c_incv_ar5   INCvenc        T8a     T8b     air 0.02 0.15  0.01
+  c_incv_ar20  INCvenc        T9a     T9b     air 0.015 0.3  0.01
+End Conductors
+
+Begin Boundary Conditions
+  fixed_T  80.0  Ts0 Ts1h Ts2h Ts3 Ts4u Ts5s Ts6 T7a T8a T9a Tinf1c Tinf2c Tinf4s Tinf5u
+  fixed_T  20.0  Tinf0 Tinf1h Tinf2h Tinf3 Tinf4u Tinf5s Tinf6 T7b T8b T9b Ts1c Ts2c Ts4s Ts5u
+End Boundary Conditions

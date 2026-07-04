@@ -1,0 +1,43 @@
+
+Begin Solution Parameters
+  title = Verification: radiation (surfrad, direct script-F, enclosures)
+  type  = steady
+End Solution Parameters
+
+Begin Conductors
+! label      type        nd_i   nd_j    parameters
+  c_surfrad  surfrad     hot1   cold1   0.8   0.02        ! emissivity, A
+  c_direct   radiation   hot2   cold2   0.15  0.02         ! script-F, A
+End Conductors
+
+Begin Boundary Conditions
+  fixed_T  400.0  hot1 hot2
+  fixed_T   27.0  cold1 cold2
+End Boundary Conditions
+
+! Two-surface enclosure: infinite parallel plates (F12=F21=1, F11=F22=0).
+! Closed form: sF_12 = eps1*eps2 / (eps1+eps2-eps1*eps2)
+Begin Radiation Enclosure
+! label  emiss  area  view factors
+  s1     0.3    0.05   0.0  1.0
+  s2     0.7    0.05   1.0  0.0
+End Radiation Enclosure
+
+Begin Boundary Conditions
+  fixed_T  300.0  s1
+  fixed_T  100.0  s2
+End Boundary Conditions
+
+! Three-surface enclosure: equilateral V-groove-like closed geometry
+Begin Radiation Enclosure
+! label  emiss  area  view factors
+  t1     0.2    0.04   0.0  0.5  0.5
+  t2     0.5    0.04   0.5  0.0  0.5
+  t3     0.9    0.04   0.5  0.5  0.0
+End Radiation Enclosure
+
+Begin Boundary Conditions
+  fixed_T  500.0  t1
+  fixed_T  300.0  t2
+  fixed_T  100.0  t3
+End Boundary Conditions

@@ -1,0 +1,10 @@
+"label","material","volume (m^3)","temperature (C)"
+"cold1","N/A",0,27
+"cold2","N/A",0,27
+"hot1","N/A",0,400
+"hot2","N/A",0,400
+"s1","N/A",0,300
+"s2","N/A",0,100
+"t1","N/A",0,500
+"t2","N/A",0,300
+"t3","N/A",0,100

@@ -1,0 +1,11 @@
+"label","material","volume (m^3)","temperature (C)"
+"nq","N/A",0.002,31.1111
+"amb1","N/A",0,20
+"amb2","N/A",0,20
+"amb3","N/A",0,20
+"cold1","N/A",0,20
+"cold2","N/A",0,20
+"hot1","N/A",0,80
+"hot2","N/A",0,80
+"nhf","N/A",0,28.8889
+"nqsrc","N/A",0,28.3333

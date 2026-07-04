@@ -31,12 +31,20 @@ each a documented bug fix in the original:
    explicitly: the source turns on when `T <= Ton` and stays on until
    `T >= Toff`.
 
-4. **`Composite` functions are parsed but explicitly not evaluated.** The
-   original grammar parses `Begin Composite <name> / <function names> /
-   End Composite`, but `evalfunc.m` has no case for this function type —
-   it is silently dead code. Rather than invent semantics with no reference
-   behavior to validate against, the Python port parses and stores
-   Composite functions but raises `NotImplementedError` if one is ever
+4. **`Polynomial` *and* `Composite` functions are parsed but explicitly not
+   evaluated.** The original grammar parses both `Begin Polynomial <name>`
+   and `Begin Composite <name> / <function names> / End Composite`, but
+   `evalfunc.m`'s `switch func.type` has no `case` for either one (type
+   3 = polynomial, type 4 = composite) — both silently fall through to an
+   empty `otherwise` and always evaluate to `NaN`. This was caught while
+   building the verification suite (`tests/golden/cases/functions/`): a
+   `Time Polynomial` function driving a `qdot` source produces `NaN` heat
+   generation from the very first time step in the *real* Octave solver,
+   which then propagates into the nonlinear solve and diverges the whole
+   model to `NaN` — confirmed empirically against Octave, not just read
+   from source. Rather than invent semantics for either type with no
+   reference behavior to validate against, the Python port parses and
+   stores both, but raises `NotImplementedError` if either is ever
    evaluated.
 
 Every other quirk found during the port is preserved as-is, including:
@@ -53,3 +61,26 @@ Every other quirk found during the port is preserved as-is, including:
 - `spar.maxchange` (the per-iteration clamp on ΔT relative to absolute T)
   has no input-file keyword, same as the original — it is solver-internal
   only, defaulting to 1.0.
+- **Per-source `Qtot` (the total reported in the `*** Sources ***` section
+  of the `.out` file) only ever accounts for the first node of a
+  multi-node source line**, never the rest. In the original this comes
+  from `tnsdriver.m`'s `for j=1:length(src(i).nd(j))` — a typo missing the
+  intended `for j=1:length(src(i).nd)` — which, depending on a *stale*
+  loop variable left over from an unrelated `for j=...` loop elsewhere in
+  the same function (MATLAB/Octave `for` variables are not block-scoped),
+  can either silently collapse to a single iteration (`j=1`, the common
+  case) or, if that stale value exceeds the number of nodes on a
+  single-node source line, **crash Octave outright** with an
+  `index out of bound` error whose message confusingly names the `src`
+  array itself rather than the `.nd` field actually being indexed. This
+  is *not* one of the 4 fixes above (it's cosmetic/reporting-only, not a
+  numeric-result difference for any node/conductor value) but is
+  deliberately **not reproduced as a possible crash** — replicating "may
+  or may not crash depending on incidental state from an unrelated loop
+  elsewhere in the function" is not something a Python port should
+  faithfully mirror. The Python port always looks at exactly the first
+  node (`src.nd[0]`) for `Qtot`, matching the original's *typical*
+  (non-crashing) behavior, and never crashes. See `solver.py`.
+  `tests/golden/cases/sources_bcs_advection/model.inp` is deliberately
+  written (every `fixed_T` line targets one node) to avoid tripping this
+  in the reference Octave run used to generate that case's golden values.

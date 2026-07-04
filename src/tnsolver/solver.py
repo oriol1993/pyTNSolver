@@ -222,10 +222,13 @@ def solve(model: Model, verbose: bool = True) -> None:
             Tel = (nodes[c.elnd[0] - 1].T, nodes[c.elnd[1] - 1].T)
             c.Q = c.elpost(c, Tel)
 
-        # Qtot: matches the original's (buggy) `for j=1:length(src(i).nd(j))`,
-        # which -- because indexing a scalar always has length 1, regardless
-        # of what stale loop variable MATLAB reused there -- only ever sums
-        # the *first* node of a multi-node source line, not all of them.
+        # Qtot: matches the original's typical (non-crashing) behavior for
+        # `for j=1:length(src(i).nd(j))` -- a typo for `length(src(i).nd)`
+        # that, depending on a stale `j` left over from an unrelated loop
+        # elsewhere in tnsdriver.m, usually collapses to a single j=1
+        # iteration but can also crash Octave outright for a single-node
+        # source (see CHANGES.md). We always take just the first node,
+        # matching the common case, and never crash.
         for src in model.sources:
             src.Qtot = 0.0
             if src.nd:

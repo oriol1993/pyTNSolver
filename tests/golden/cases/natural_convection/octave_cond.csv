@@ -1,0 +1,15 @@
+"label","type","nd_i","nd_j","T_i (C)","T_j (C)","Q (W)","U (W/m^2-K)","A (m^2)"
+"c_enchcyl","ENChcyl","Ts0","Tinf0",80,20,1.16975,1.94959,0.01
+"c_enchpu_hot","ENChplateup","Ts1h","Tinf1h",80,20,4.13124,6.8854,0.01
+"c_enchpu_cld","ENChplateup","Ts1c","Tinf1c",20,80,-1.78256,2.97093,0.01
+"c_enchpd_hot","ENChplatedown","Ts2h","Tinf2h",80,20,1.85006,3.08343,0.01
+"c_enchpd_cld","ENChplatedown","Ts2c","Tinf2c",20,80,-3.94369,6.57281,0.01
+"c_encvplate","ENCvplate","Ts3","Tinf3",80,20,3.026,5.04333,0.01
+"c_enciu_stb","ENCiplateup","Ts4s","Tinf4s",20,80,-3.10201,5.17002,0.01
+"c_enciu_uns","ENCiplateup","Ts4u","Tinf4u",80,20,3.47394,5.78991,0.01
+"c_encid_stb","ENCiplatedown","Ts5s","Tinf5s",80,20,3.24684,5.41141,0.01
+"c_encid_uns","ENCiplatedown","Ts5u","Tinf5u",20,80,-3.31623,5.52705,0.01
+"c_encsphere","ENCsphere","Ts6","Tinf6",80,20,3.76921,7.99851,0.00785398
+"c_incv_ar1","INCvenc","T7a","T7b",80,20,2.51476,4.19126,0.01
+"c_incv_ar5","INCvenc","T8a","T8b",80,20,1.89053,3.15089,0.01
+"c_incv_ar20","INCvenc","T9a","T9b",80,20,2.04286,3.40476,0.01

@@ -1,0 +1,76 @@
+
+Begin Solution Parameters
+  title = Verification: function types (constant, time table, time spline) driving sources and BCs
+  type  = transient
+  begin time = 0.0
+  end time   = 50.0
+  time step  = 10.0
+End Solution Parameters
+
+Begin Nodes
+! label       rhocv     volume
+  n_const     50000.0   0.001
+  n_table     50000.0   0.001
+  n_spline    50000.0   0.001
+  n_bcflux    50000.0   0.001
+  n_follow    50000.0   0.001
+End Nodes
+
+Begin Conductors
+! label        type        nd_i       nd_j      parameters
+  c_const      conduction  n_const    amb1      45.0 0.05 0.01     ! k, L, A
+  c_table      conduction  n_table    amb2      45.0 0.05 0.01
+  c_spline     conduction  n_spline   amb3      45.0 0.05 0.01
+  c_bcflux     conduction  n_bcflux   amb5      45.0 0.05 0.01
+  c_follow     conduction  n_follow   envA      45.0 0.05 0.01
+End Conductors
+
+Begin Sources
+! type   parameter        node(s)
+  qdot    qconst           n_const
+  qdot    qtable           n_table
+  qdot    qspline          n_spline
+End Sources
+
+Begin Boundary Conditions
+  fixed_T    20.0        amb1
+  fixed_T    20.0        amb2
+  fixed_T    20.0        amb3
+  fixed_T    20.0        amb5
+  heat_flux  qflux  0.01 n_bcflux
+  fixed_T    Tenv        envA
+End Boundary Conditions
+
+Begin Functions
+
+  Begin Constant qconst
+    50000.0
+  End Constant qconst
+
+  Begin Time Table qtable
+  ! time  value
+    0.0   0.0
+    25.0  60000.0
+    50.0  20000.0
+  End Time Table qtable
+
+  Begin Time Spline qspline
+  ! time  value
+    0.0   0.0
+    25.0  60000.0
+    50.0  20000.0
+  End Time Spline qspline
+
+  Begin Time Table qflux
+  ! time  value
+    0.0   500.0
+    50.0  1500.0
+  End Time Table qflux
+
+  Begin Time Table Tenv
+  ! time  value
+    0.0   20.0
+    50.0  80.0
+  End Time Table Tenv
+
+End Functions

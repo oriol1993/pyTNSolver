@@ -1,0 +1,46 @@
+
+Begin Solution Parameters
+  title = Verification: user-defined Material block (const/table/spline/polynomial)
+  type  = steady
+End Solution Parameters
+
+Begin Conductors
+! label      type        nd_i   nd_j    parameters
+  c_const    conduction  hot1   cold1   mymetal 0.05  0.01   ! material, L, A
+  c_poly     conduction  hot2   cold2   mypoly  0.05  0.01
+End Conductors
+
+Begin Boundary Conditions
+  fixed_T  120.0  hot1 hot2
+  fixed_T   20.0  cold1 cold2
+End Boundary Conditions
+
+Begin Material mymetal
+  State = solid
+  Density = 8000.0
+  Conductivity Table
+  ! T(C)   k
+    0.0    50.0
+    100.0  55.0
+    200.0  60.0
+  End Conductivity Table
+  c_v Spline
+  ! T(C)   cv
+    0.0    400.0
+    100.0  420.0
+    200.0  450.0
+  End c_v Spline
+  reference = made up for tnsolver verification testing
+End Material mymetal
+
+Begin Material mypoly
+  State = solid
+  Density = 7500.0
+  Conductivity Polynomial
+    0.05  40.0     ! polyval convention (highest degree first): 0.05*T + 40.0, T in K
+    range = 250.0  400.0
+  End Conductivity Polynomial
+  c_v = 500.0
+  reference = made up for tnsolver verification testing
+End Material mypoly
+

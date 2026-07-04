@@ -1,0 +1,5 @@
+"label","type","nd_i","nd_j","T_i (C)","T_j (C)","Q (W)","U (W/m^2-K)","A (m^2)"
+"c_k","conduction","hot1","cold1",100,20,360,450,0.01
+"c_mat","conduction","hot2","cold2",100,20,501.38,626.725,0.01
+"c_cyl","cylindrical","hot3","cold3",100,20,32633,4500,0.0906472
+"c_sph","spherical","hot4","cold4",100,20,904.779,4500,0.00251327
