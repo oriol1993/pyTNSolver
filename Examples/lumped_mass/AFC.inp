@@ -1,0 +1,27 @@
+
+Begin Solution Parameters
+  title = Lumped Capacitance Experiment - Object A - Forced Convection
+  type = transient
+  begin time  = 0.0
+  end time    = 350.0
+  time step   = 1.0
+!  number of time steps = 20
+End Solution Parameters
+
+Begin Nodes
+  1  3925000.0  6.2892e-05  !  rho*c,  V
+End Nodes
+
+Begin Conductors
+!  conv  convection  1  Tinf  12.0  0.0076  ! h, A
+  conv  EFCsphere   1  Tinf  air  13.13 0.04934  ! material, u, D
+  rad   surfrad     1  Tinf  0.95  0.0076  ! emissivity, A 
+End Conductors
+
+Begin Boundary Conditions
+  fixed_T  25.0  Tinf
+End Boundary Conditions
+
+Begin Initial Conditions
+  96.0   1  !  Ti, node
+End Initial Conditions

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(octave --version)",
+      "Bash(command -v dnf apt-get apt yum)",
+      "Bash(dnf list *)"
+    ]
+  }
+}

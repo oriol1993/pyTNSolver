@@ -1,0 +1,18 @@
+Begin Solution Parameters
+  title = Example 1.2, p. 10 in [BLID11]
+  type  = steady
+  units = SI
+End Solution Parameters
+
+Begin Conductors
+! label type       nd_i nd_j  parameters
+  conv  convection surf wall  15.0 0.22  ! h, A
+  rad   surfrad    surf wall   0.8 0.22  ! emissivity, A
+End Conductors
+
+Begin Boundary Conditions
+! type    parameter node
+  fixed_T   25.0    wall   ! surrounding temperature
+  fixed_T  200.0    surf   ! pipe surface
+End Boundary Conditions	
+

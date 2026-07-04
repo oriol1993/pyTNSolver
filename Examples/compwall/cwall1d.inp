@@ -1,0 +1,26 @@
+
+Begin Solution Parameters
+
+  title = Composite wall model: Approach 1 series-parallel
+  type  = steady
+
+End Solution Parameters
+
+Begin Conductors
+
+! label  type       node 1  node 2  parameters
+  100  conduction   Tin     1      1.0  1.0  2.0 ! k_A L_A A_A
+  101  conduction   1       2      1.0  3.0  1.0 ! k_B L_B A_B
+  102  conduction   1       2      2.0  3.0  1.0 ! k_C L_C A_C
+  103  conduction   2      Tout    1.0  1.0  2.0 ! k_D L_D A_D
+
+End Conductors
+
+Begin Boundary Conditions
+
+! type    parameter(s)   node(s)
+  fixed_T    100.0         Tin     ! inner wall temperature
+  fixed_T      0.0         Tout    ! outer wall temperature
+
+End Boundary Conditions
+
