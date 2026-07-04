@@ -1,0 +1,15 @@
+
+Begin Solution Parameters
+  title = FCuser/NCuser via .inp
+  type  = steady
+End Solution Parameters
+
+Begin Conductors
+! label   type    nd_i  nd_j  parameters
+  c_fc    FCuser  hot   cold  my_fc air 25.0 0.01   ! function, material, params..., A
+End Conductors
+
+Begin Boundary Conditions
+  fixed_T  100.0  hot
+  fixed_T   20.0  cold
+End Boundary Conditions
