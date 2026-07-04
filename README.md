@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="pyTNSolver logo" width="260">
+</p>
+
 # pyTNSolver
 
 A Python port of [TNSolver](TNSolver_v0p9p3/), a lumped-parameter thermal
