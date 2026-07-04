@@ -67,6 +67,10 @@ modified further); `Model.write_outputs(basefilename)` writes the same
 `.out`/`_nd.csv`/`_cond.csv`/`.rst`/`_timedata.csv` file set the original
 `tnsolver.m` (and `python -m tnsolver`) produces.
 
+See **[docs/api.md](docs/api.md)** for the full API reference: every method,
+every conductor type's required keyword arguments, materials, functions,
+and the `Results` object.
+
 ## CLI
 
 ```

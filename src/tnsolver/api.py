@@ -188,6 +188,15 @@ class Model:
         return src
 
     def add_initial_condition(self, T: float, nodes: list[str] | str = "all") -> InitialCondition:
+        """Set the initial temperature `T` for `nodes` (a list of node
+        labels), or every node in the model if `nodes="all"` (the
+        default). Only meaningful for `type="transient"` models -- a
+        steady model ignores initial conditions, same as the .inp grammar's
+        `Begin Initial Conditions` block. Without at least one call to this,
+        every node starts at T=0 (in whatever units the model uses),
+        matching the original's default when no Initial Conditions block is
+        given.
+        """
         nds = ["all"] if nodes == "all" else list(nodes)
         ic = InitialCondition(Tinit=[T], nds=nds)
         self._model.ics.append(ic)
@@ -196,6 +205,20 @@ class Model:
     def add_radiation_enclosure(
         self, labels: list[str], emissivities: list[float], areas: list[float], view_factors: list[list[float]]
     ) -> RadiationEnclosure:
+        """A Radiation Enclosure block: `labels`/`emissivities`/`areas` are
+        parallel lists, one entry per surface; `view_factors` is the NxN
+        geometric view-factor matrix (`view_factors[i][j]` = view factor
+        from surface i to surface j; each row should sum to ~1.0, and
+        reciprocity `A_i*F_ij == A_j*F_ji` should hold -- see scriptF.qcf()
+        to check either yourself before solving).
+
+        At solve time this expands into one `radiation`-type conductor per
+        surface pair, named `"<label_i>-<label_j>"` and given `sF` from the
+        Gebhart script-F reduction of `view_factors`/`emissivities` (same
+        as an .inp `Begin Radiation Enclosure` block) -- those generated
+        conductors show up in `model.raw.conductors` and in `Results.Q`
+        under those auto-generated labels, not under any label passed here.
+        """
         enc = RadiationEnclosure(
             nsurf=len(labels), label=list(labels), emiss=list(emissivities), A=list(areas), F=[list(r) for r in view_factors]
         )
@@ -209,6 +232,26 @@ class Model:
         self._model.materials.append(material)
 
     def add_function(self, function: Function) -> None:
+        """Register a `tnsolver.model.Function` so it can be referenced by
+        name from `add_node(material=...)`/`volume_function=`,
+        `add_source(qdot=...)`/`Q=`, or `add_boundary_condition(T=...)`/
+        `q=`/`A=`. Build the Function directly, e.g.::
+
+            import numpy as np
+            from tnsolver.model import Function
+
+            m.add_function(Function(name="ramp", indvar=1, type=1,
+                                     data=np.array([[0.0, 0.0], [10.0, 100.0]])))
+            m.add_source("qdot", qdot="ramp", nodes=["1"])
+
+        `type`: 0=constant (`data` a single float), 1=time table (`data` an
+        (N,2) array, linear interpolation), 2=time spline (same shape,
+        monotonic/pchip interpolation), 3=polynomial and 4=composite are
+        parsed by the original grammar but were never actually evaluated
+        there either -- see CHANGES.md #4 -- so both raise
+        `NotImplementedError` if solved here. `indvar=1` for every type
+        except constant (`indvar=0`), matching readfunc.m.
+        """
         self._model.functions.append(function)
 
     def register_user_correlation(self, name: str, func: Callable) -> None:
