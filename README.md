@@ -95,6 +95,18 @@ pandoc docs/user_manual.md -o docs/TNSolver_python_user_manual.pdf \
 minimal TeX Live install -- drop them if you have `framed.sty` and
 variable-font support available.)
 
+**[docs/command_summary.md](docs/command_summary.md)** (PDF:
+[docs/TNSolver_python_command_summary.pdf](docs/TNSolver_python_command_summary.pdf))
+is the same treatment for the original's 4-page `Docs/TNSolver_commands.pdf`
+quick reference -- every `.inp` block's exact syntax next to its Python
+`add_*` call, in one compact document. Regenerate with:
+
+```
+pandoc docs/command_summary.md -o docs/TNSolver_python_command_summary.pdf \
+  --pdf-engine=xelatex -V geometry:margin=0.75in -V fontsize=10pt \
+  -V mainfont="Liberation Serif" -V monofont="Liberation Mono" --no-highlight
+```
+
 ## CLI
 
 ```
