@@ -149,6 +149,13 @@ class Conductor:
 
     elnd: tuple[int, int] = (0, 0)
 
+    # Physical constants that are MATLAB `global`s in the original (spar.sigma,
+    # spar.g), resolved once per unit system. Bound explicitly onto each
+    # conductor in Model.build() instead, rather than a Python module-level
+    # global, so elements/* stay free of hidden shared mutable state.
+    sigma: Optional[float] = None
+    g: Optional[float] = None
+
     # post-processing outputs
     Q: float = 0.0
     U: float = 0.0
@@ -199,7 +206,7 @@ class Source:
     nds: list[str] = field(default_factory=list)
     nd: list[int] = field(default_factory=list)
     tnd: int = 0
-    Sc: float = 0.0
+    Sc: list[float] = field(default_factory=list)
     Qtot: float = 0.0
     on: bool = False
 
@@ -293,6 +300,11 @@ class Model:
         # populated by build()
         self.T = None
         self.Q = None
+
+        # populated by solver.solve() for transient models
+        self.time_history: list[float] = []
+        self.T_history: list[list[float]] = []
+        self.Q_history: list[list[float]] = []
 
     # -- lookups matching init.m's matchnd/matchmat/matchfunc -------------
 
@@ -529,6 +541,8 @@ class Model:
             if funcs is None:
                 continue
             c.elmat, c.elpre, c.elpost = funcs
+            c.sigma = self.spar.sigma
+            c.g = self.spar.g
             Tel = (self.nodes[c.elnd[0] - 1].T, self.nodes[c.elnd[1] - 1].T)
             c.elpre(c, self.materials, Tel)
             c.Q = c.elpost(c, Tel)
