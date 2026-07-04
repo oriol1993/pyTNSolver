@@ -3,11 +3,11 @@ without writing an .inp file.
 
 Mirrors the .inp grammar's own naming (conductor type strings, parameter
 names like k/L/A, h/A, sF/A, etc.) so a model built here reads as a direct
-transliteration of the equivalent .inp file -- see the command reference
-(Docs/TNSolver_commands.pdf) for the parameter list of every conductor
-type. Values are plain Python floats/ints in whatever unit system you
-declare (SI or US); as in the original, `units=` is label-only (see
-CHANGES.md) so nothing is converted for you.
+transliteration of the equivalent .inp file -- see docs/command_summary.md
+or docs/api.md for the parameter list of every conductor type. Values are
+plain Python floats/ints in whatever unit system you declare (SI or US);
+as in the original, `units=` is label-only (see CHANGES.md) so nothing is
+converted for you.
 """
 
 from __future__ import annotations

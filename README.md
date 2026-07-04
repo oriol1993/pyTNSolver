@@ -32,7 +32,7 @@ pip install -e .
 ```python
 import tnsolver
 
-model = tnsolver.load_inp("Examples/compwall/cwall1a.inp")
+model = tnsolver.load_inp("tests/golden/cases/composite_wall_series_parallel/model.inp")
 from tnsolver.solver import solve
 solve(model, verbose=False)
 
@@ -42,7 +42,8 @@ for node in model.nodes:
 
 ### With the Pythonic builder API
 
-The same composite-wall model (`Examples/compwall/cwall1a.inp`), built
+The same composite-wall model
+(`tests/golden/cases/composite_wall_series_parallel/model.inp`), built
 directly in Python instead of a text file:
 
 ```python
@@ -62,7 +63,7 @@ print(results.Q)   # per-conductor heat flow, keyed by label
 ```
 
 `add_conductor`'s keyword arguments use the same names as the `.inp` command
-reference (`Docs/TNSolver_commands.pdf`) for that conductor type -- e.g.
+reference (`docs/command_summary.md`) for that conductor type -- e.g.
 `k`/`L`/`A` for `conduction`, `h`/`A` for `convection`, `sF`/`A` for
 `radiation`, `material`/`vel`/`D`/`A` for `EFCcyl`, etc. `Model.from_inp(path)`
 loads a `.inp` file into the same builder API (so it can be inspected or
@@ -158,13 +159,12 @@ original. The new documentation this port adds (`docs/user_manual.md`,
 `docs/api.md`, `docs/command_summary.md`, and their rendered PDFs) was
 written independently rather than copied from the original's PDFs.
 
-> **Note on `Docs/*.pdf`:** those two files (the original user manual and
-> command summary) are separately copyrighted by Robert J. Cochran
-> ("©2016 Robert J. Cochran" on their title pages) with no license
-> statement of their own, unlike the GPL'd source code -- copyright
-> default is "all rights reserved" absent other terms. They are currently
-> still present in this repository under `Docs/`. **Before making this
-> repository public, confirm their redistribution terms** (check wherever
-> you originally obtained the TNSolver distribution for a stated docs
-> license, or ask the original author, rjc@heattransfer.org) or remove
-> them if you can't confirm it.
+> **Note on the original documentation:** the original TNSolver's user
+> manual and command-summary PDFs (Robert J. Cochran, "©2016 Robert J.
+> Cochran" on their title pages) had no license statement of their own,
+> unlike the GPL'd source -- copyright default is "all rights reserved"
+> absent other terms. They are **not included in this repository**; the
+> `docs/` directory contains only this port's own, independently-written
+> replacements. If you have a copy of the originals and want to confirm
+> their redistribution terms, ask the original author,
+> rjc@heattransfer.org.

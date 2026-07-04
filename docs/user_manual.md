@@ -1177,13 +1177,13 @@ condition"), same diagnostic as the original.
 
 ## 11.2 Condensed command reference
 
-For the complete `.inp` grammar in one place, see `Docs/TNSolver_commands.pdf`
-(unchanged from the original — every keyword, default, and conductor
-parameter list in this port matches it exactly, aside from the behavior
-changes flagged throughout this manual and in `CHANGES.md`). For the
-Python builder API in the same condensed form, see **`docs/api.md`**,
-which mirrors that command reference's conductor-type table as Python
-keyword arguments.
+For the complete `.inp` grammar in one place, see **`docs/command_summary.md`**
+(unchanged from the original's own command reference — every keyword,
+default, and conductor parameter list in this port matches it exactly,
+aside from the behavior changes flagged throughout this manual and in
+`CHANGES.md`). For the Python builder API in the same condensed form, see
+**`docs/api.md`**, which mirrors that command reference's conductor-type
+table as Python keyword arguments.
 
 \newpage
 
@@ -1311,11 +1311,11 @@ combination of **F**/**G**, in series with **H**.
 
 > **Note:** the original manual never actually finished this section — it
 > shipped with only a geometry figure and a single sentence, no input
-> file or numbers. This port's repository already contains two complete,
-> working versions of exactly this model (`Examples/compwall/cwall1a.inp`
-> and `cwall2a.inp`, both used as this port's own verification fixtures —
-> see `tests/golden/` and `tests/unit/test_parse_examples.py`), so this
-> section completes what the original left unfinished.
+> file or numbers. This port's own verification suite includes two
+> complete, working versions of exactly this model
+> (`tests/golden/cases/composite_wall_series_parallel/` and
+> `composite_wall_two_legs/`, both cross-checked against the real Octave
+> solver), so this section completes what the original left unfinished.
 
 **Approach 1 — one conductor per region, explicit parallel paths:**
 
@@ -1337,9 +1337,8 @@ End Boundary Conditions
 Region **F** and **G** are two separate `conduction` conductors that both
 connect node `1` to node `2` — the network topology itself expresses the
 parallel path, and the solver's ordinary series/parallel energy balance
-does the rest. This is `Examples/compwall/cwall1a.inp` (Approach 1;
-"series-parallel" in the original file's title), verified in this port
-against Octave to match to displayed precision.
+does the rest. This is `tests/golden/cases/composite_wall_series_parallel/model.inp`,
+verified in this port against Octave to match to displayed precision.
 
 **Approach 2 — series conductors through separate parallel legs, no
 shared middle node:**
@@ -1359,8 +1358,8 @@ Here the two parallel legs (through nodes `1`→`2` and `3`→`4`) never share
 a node at all — each is fully independent series path from `Tin` to
 `Tout`, and the model's total heat flow is the sum of the two legs' $Q$
 at the shared boundary temperatures. This is
-`Examples/compwall/cwall2a.inp` (Approach 2), also in this port's
-Octave-verified test suite.
+`tests/golden/cases/composite_wall_two_legs/model.inp`, also in this
+port's Octave-verified test suite.
 
 \newpage
 

@@ -13,10 +13,11 @@ from tnsolver.solver import solve
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+GOLDEN_CASES = os.path.join(REPO_ROOT, "tests", "golden", "cases")
 
 
 def test_cli_run_steady_writes_all_expected_files(tmp_path, monkeypatch):
-    src = os.path.join(REPO_ROOT, "Examples", "compwall", "cwall1a.inp")
+    src = os.path.join(GOLDEN_CASES, "composite_wall_series_parallel", "model.inp")
     dst = tmp_path / "cwall1a.inp"
     dst.write_text(open(src).read())
 
@@ -50,7 +51,7 @@ def test_cli_run_transient_writes_timedata_csv(tmp_path, monkeypatch):
 
 
 def test_restart_round_trip(tmp_path):
-    m = tnsolver.load_inp(os.path.join(REPO_ROOT, "Examples", "compwall", "cwall1a.inp"))
+    m = tnsolver.load_inp(os.path.join(GOLDEN_CASES, "composite_wall_series_parallel", "model.inp"))
     solve(m, verbose=False)
 
     from tnsolver.io.restart import read_restart, write_restart

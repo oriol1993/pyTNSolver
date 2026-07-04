@@ -2,7 +2,7 @@
 
 This is the reference for the Pythonic builder API (`tnsolver.Model`,
 `src/tnsolver/api.py`). For the legacy `.inp` file format itself, see
-`Docs/TNSolver_commands.pdf` — the builder API's naming intentionally
+`docs/command_summary.md` — the builder API's naming intentionally
 mirrors that grammar, and this document cross-references it throughout.
 
 - [`tnsolver.Model`](#tnsolvermodel)
@@ -340,7 +340,7 @@ Returned by `Model.solve()`.
 
 Every `type` string accepted by `add_conductor`, and its `**params`
 keyword names (all required unless noted). This is the same information as
-`Docs/TNSolver_commands.pdf`'s command summary, just as Python kwargs.
+`docs/command_summary.md`'s Conductors table, just as Python kwargs.
 
 | `type` | Keyword parameters | Notes |
 |---|---|---|

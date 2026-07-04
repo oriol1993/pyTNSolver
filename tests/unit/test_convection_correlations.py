@@ -1,57 +1,16 @@
-"""Spot checks for the forced/natural convection correlation library,
-cross-verified against the real Octave TNSolver's Examples/radiation_exp/
-black.inp run (a 7-node model exercising conduction, ENChplateup,
-ENChplatedown, ENCiplateup, and a 5-surface radiation enclosure all
-together)."""
+"""Spot checks for the forced/natural convection correlation library.
 
-import os
+Full multi-physics cross-checks against the real Octave TNSolver (a
+7-surface radiation enclosure combined with several natural-convection
+correlations, matching Octave to displayed precision) live in
+tests/golden/cases/radiation and tests/golden/cases/natural_convection --
+those cover this same ground (and more systematically, one type at a time)
+without depending on a specific vendor example file."""
 
 import pytest
 
-import tnsolver
 from tnsolver.elements.forced_convection import EFCcyl, IFCduct
 from tnsolver.materials_lib import fluidprop, matlib
-from tnsolver.solver import solve
-
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-
-def test_black_inp_full_multiphysics_model_matches_octave():
-    m = tnsolver.load_inp(os.path.join(REPO_ROOT, "Examples", "radiation_exp", "black.inp"))
-    solve(m, verbose=False)
-
-    T = {n.label: n.T for n in m.nodes}
-    expected_T = {
-        "bbin": 93.3356,
-        "env": 23.0,
-        "htr": 515.0,
-        "s_in": 265.177,
-        "s_out": 265.138,
-        "targ": 172.776,
-        "water": 88.3,
-    }
-    for label, value in expected_T.items():
-        assert T[label] == pytest.approx(value, abs=2e-3)
-
-    Q = {c.label: c.Q for c in m.conductors}
-    expected_Q = {
-        "t-bbin": 108.59,
-        "t-w": 108.59,
-        "t-air": 19.3854,
-        "s-air": 156.756,
-        "shield": 223.606,
-        "htr-targ": 152.511,
-        "htr-s_in": 229.895,
-        "htr-s_out": 0.202184,
-        "htr-env": 311.067,
-        "targ-s_in": -0.467902,
-        "targ-s_out": -1.71706,
-        "targ-env": 26.7206,
-        "s_in-env": 5.82077,
-        "s_out-env": 65.3356,
-    }
-    for label, value in expected_Q.items():
-        assert Q[label] == pytest.approx(value, abs=2e-3)
 
 
 def test_ifcduct_turbulent_branch_is_reachable():

@@ -11,7 +11,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 
 
 def test_api_built_model_matches_inp_equivalent():
-    inp_model = tnsolver.load_inp(os.path.join(REPO_ROOT, "Examples", "compwall", "cwall1a.inp"))
+    inp_model = tnsolver.load_inp(os.path.join(REPO_ROOT, "tests", "golden", "cases", "composite_wall_series_parallel", "model.inp"))
     from tnsolver.solver import solve
 
     solve(inp_model, verbose=False)
@@ -34,12 +34,12 @@ def test_api_built_model_matches_inp_equivalent():
 
 
 def test_model_from_inp_matches_load_inp():
-    direct = tnsolver.load_inp(os.path.join(REPO_ROOT, "Examples", "compwall", "cwall1a.inp"))
+    direct = tnsolver.load_inp(os.path.join(REPO_ROOT, "tests", "golden", "cases", "composite_wall_series_parallel", "model.inp"))
     from tnsolver.solver import solve
 
     solve(direct, verbose=False)
 
-    wrapped = tnsolver.Model.from_inp(os.path.join(REPO_ROOT, "Examples", "compwall", "cwall1a.inp"))
+    wrapped = tnsolver.Model.from_inp(os.path.join(REPO_ROOT, "tests", "golden", "cases", "composite_wall_series_parallel", "model.inp"))
     results = wrapped.solve()
 
     for node in direct.nodes:

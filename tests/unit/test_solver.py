@@ -11,12 +11,14 @@ from tnsolver.solver import solve
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+GOLDEN_CASES = os.path.join(REPO_ROOT, "tests", "golden", "cases")
 
 
 def test_steady_series_parallel_conduction_matches_octave():
-    # Examples/compwall/cwall1a.inp, cross-checked against Octave:
+    # tests/golden/cases/composite_wall_series_parallel/model.inp,
+    # cross-checked against Octave:
     # T1=79.994, T2=20.006, Q100=Q103=40.012, Q101=0.019996, Q102=39.992
-    m = tnsolver.load_inp(os.path.join(REPO_ROOT, "Examples", "compwall", "cwall1a.inp"))
+    m = tnsolver.load_inp(os.path.join(GOLDEN_CASES, "composite_wall_series_parallel", "model.inp"))
     solve(m, verbose=False)
 
     T = {n.label: n.T for n in m.nodes}
