@@ -1,12 +1,24 @@
-"""tnsolver: a Python port of TNSolver, a lumped-parameter thermal network solver."""
+"""tnsolver: a Python port of TNSolver, a lumped-parameter thermal network solver.
 
+Two ways to build a model:
+
+- ``tnsolver.Model`` -- the Pythonic builder API (api.py): add_node(),
+  add_conductor(), add_boundary_condition(), etc., then .solve().
+- ``tnsolver.load_inp(path)`` -- parse a legacy .inp file directly into the
+  lower-level data model (model.py: Node/Conductor/... dataclasses matching
+  the original MATLAB structs field-for-field), for callers who want direct
+  access to that representation (e.g. the golden-file verification tests).
+  ``tnsolver.Model.from_inp(path)`` wraps the same parse in the builder API.
+"""
+
+from .api import Model, Results
 from .errors import ModelError, ParseError, ParseIssue
+from .model import Model as RawModel
 from .model import (
     BoundaryCondition,
     Conductor,
     Function,
     InitialCondition,
-    Model,
     Node,
     RadiationEnclosure,
     SolutionParameters,
@@ -14,13 +26,13 @@ from .model import (
 )
 
 
-def load_inp(path: str) -> Model:
-    """Parse and build a Model from a legacy .inp file.
+def load_inp(path: str) -> RawModel:
+    """Parse and build a RawModel from a legacy .inp file.
 
     Port of the readinp.m + init.m portion of tnsolver.m: raises
     ParseError immediately if the input file has any parse errors (same as
     tnsolver.m checking ``inperr`` before calling ``init``), otherwise
-    returns a fully built Model ready to solve.
+    returns a fully built RawModel ready to solve (see solver.solve()).
     """
     from .parser.inp_reader import parse_inp
 
@@ -45,6 +57,8 @@ __all__ = [
     "ParseError",
     "ParseIssue",
     "RadiationEnclosure",
+    "RawModel",
+    "Results",
     "SolutionParameters",
     "Source",
     "load_inp",
